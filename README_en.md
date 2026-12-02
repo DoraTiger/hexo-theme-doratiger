@@ -103,6 +103,7 @@ The theme gathers everyday blog features—search, sitemaps, post encryption, an
 | Post encryption | Build-time AES-256-GCM + PBKDF2 filter | Off | None |
 | Post image CDN | `hexo cdn sync/check/prune` and build-time URL rewrite | Off | None (Qiniu is called through its HTTP API) |
 | Multi-target builds, previews and publishing | `hexo multi-generate/multi-server/multi-push/multi-deploy`, one shared target profile | Off | `hexo-server` for previews; system Git and repository access for publishing |
+| Markdown editions | `hexo generate` publishes public posts as `.md` files with a directory at `llms.txt` | Off | None |
 
 Canonical works independently of multi. Leave `canonical.base_url` empty in the shared theme configuration for self-reference, or set a preferred site to map corresponding pages. Front Matter `canonical` accepts an absolute URL or `false`. Article JSON-LD follows the canonical URL; visitor links stay on the current site. Sitemaps list only self-canonical pages and are omitted when empty; robots declarations match the planned XML/TXT files. Clean old sitemap artifacts when rebuilding and deploying, and avoid duplicate canonical plugins. See the [configuration guide](docs/CONFIG.md).
 

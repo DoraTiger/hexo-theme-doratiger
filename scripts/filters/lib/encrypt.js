@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
+const postPassword = require("../../utils/post-password");
 
 /**
  * 文章加密过滤器
@@ -22,28 +23,12 @@ module.exports = function (hexo, data) {
     // 检查是否启用加密
     if (!theme.encrypt || !theme.encrypt.enable) return data;
 
-    // 获取密码：优先 front-matter，其次按标签匹配
-    let password = data.password;
-
-    if (!password && theme.encrypt.tags) {
-        const tags = theme.encrypt.tags;
-        const postTags = (data.tags || []).map((t) => t.name);
-        for (const tagConfig of tags) {
-            if (postTags.includes(tagConfig.name)) {
-                password = tagConfig.password;
-                break;
-            }
-        }
-    }
-
+    const password = postPassword(data, theme.encrypt);
     if (!password) return data;
-
-    // 确保密码是字符串
-    password = String(password);
 
     // 加密内容
     const content = data.content;
-    const encrypted = encryptContent(content, password);
+    const encrypted = encryptContent(content, String(password));
 
     // 生成 HTML（文章 front-matter 优先，其次主题配置，最后默认值）
     const abstract =

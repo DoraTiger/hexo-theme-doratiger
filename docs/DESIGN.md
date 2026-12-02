@@ -14,6 +14,10 @@
 
 `tests/canonical.test.cjs` 使用真实 Hexo CLI 验证普通与 multi 构建、分页、中文与子目录、全站/单页开关、同站别名、镜像独有页面、JSON-LD、非法地址和 sitemap/robots 一致性；在磁盘缓存临时目录测试，不调用远端发布。
 
+### Markdown 阅读版
+
+Hexo 在生成阶段调用 `doratiger_llms`。生成器从当前目标的 `locals.posts` 取已渲染正文，避免把 Front Matter 或 Hexo 标签源码发布到阅读版里。它共用主题的 canonical 地址规则，每篇文章的 `.md` 路由和 `llms.txt` 中的对应链接在同一次遍历中生成。入口配置和逐篇排除规则见[配置文档](./CONFIG.md#markdown-阅读版llms)。
+
 ### 多目标构建、预览与发布
 
 Algolia `--all` 与 `--target` 共用 `algolia-target.js` 和 multi 目标解析器；一次捕获源文件快照，逐目标 prepare/generate/index，遇错退出并清理。不开新调度层，不改变公共配置命令，不自动回滚远端索引。

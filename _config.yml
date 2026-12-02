@@ -1031,3 +1031,9 @@ multi_deploy:
   #       # username: "git" # 默认 git，按托管平台要求填写 / Default git; follow your hosting provider
   # 强推仅通过 hexo multi-push <target> --force 显式启用，可能覆盖远端提交
   # Force is explicit via hexo multi-push <target> --force and may overwrite remote commits
+
+# Markdown 阅读版 / Markdown editions
+# 构建时生成 llms.txt 和公开文章的 .md 文件。单篇文章可在 Front Matter 中设置 llms: false。
+# Generate llms.txt and .md files for public posts. Set llms: false in a post’s front matter to omit it.
+llms:
+  enable: false

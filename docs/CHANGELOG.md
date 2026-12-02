@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 新增可选的 Markdown 阅读版导出。启用 `llms.enable` 后，Hexo 构建时生成公开文章的 `.md` 文件及 `llms.txt` 目录。
+- Added optional Markdown editions. Enable `llms.enable` to generate a `.md` file for each eligible post and a directory at `llms.txt`.
+
 - 新增可选日夜头像及正文日夜图片，复用现有主题状态；保留单头像配置，取消头像悬停旋转。
 - Add optional appearance-aware avatars and content images using the existing theme state; preserve single-avatar configuration and remove avatar hover rotation.
 

@@ -1320,6 +1320,27 @@ source、主题、宿主 scripts 和配置复制到独立目录，复用已安�
 
 ---
 
+## Markdown 阅读版（llms）
+
+在博客根目录的 `_config.hexo-theme-doratiger.yml` 中开启导出，默认关闭。
+
+Enable Markdown editions in the blog's `_config.hexo-theme-doratiger.yml`. The default is off.
+
+```yaml
+llms:
+  enable: true
+```
+
+运行 `hexo generate` 后，站点根目录的 `llms.txt` 按发布日期从新到旧列出阅读版链接。例如，`/posts/hello/` 的阅读版位于 `/posts/hello/index.md`。导出使用 Hexo 渲染后的正文，复杂结构可保留为 HTML。
+
+要排除单篇文章，在其 Front Matter 中设置 `llms: false`。`sitemap: false` 仅控制站点地图。草稿、隐藏文章、设置密码的文章以及由标签规则加密的文章会自动跳过。`canonical: false` 或规范网址指向其他页面的文章也会跳过。多目标构建按各目标的配置执行，如果没有可导出的文章，该目标不生成 `llms.txt`。
+
+Run `hexo generate` to build the editions. The site's `llms.txt` links to each edition, newest post first. For example, the edition for `/posts/hello/` is at `/posts/hello/index.md`. Editions use rendered post content and can retain HTML for complex structures.
+
+Set `llms: false` in a post's front matter to omit it. The `sitemap: false` setting applies only to the sitemap. The generator skips drafts, hidden posts, posts with passwords, and posts encrypted by tag. It also skips posts with `canonical: false` or a canonical URL pointing elsewhere. Each build target uses its own settings and generates `llms.txt` only when it has at least one eligible post.
+
+---
+
 ## 附录
 
 ### 构建缓存说明
