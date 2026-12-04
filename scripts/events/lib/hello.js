@@ -1,10 +1,7 @@
 "use strict";
 const log = require("../../utils/log");
 module.exports = (hexo) => {
-    const showHello =
-        (hexo.theme.config.global.hello || true) &&
-        hexo.theme.config.global.hello_once;
-    if (!showHello) return;
+    if (!hexo.theme.config.global.hello) return;
     log(
         hexo,
         `
@@ -36,5 +33,4 @@ module.exports = (hexo) => {
     --------------------------------------------------------------
     `
     );
-    hexo.theme.config.global.hello_once = false;
 };

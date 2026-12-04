@@ -3,7 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const log = require("../../utils/log");
-const { getBoolOption } = require("../../utils/args");
+const { booleanOptions } = require("../../utils/args");
 
 const copyConfigIfNeeded = ({
     sourcePath,
@@ -32,8 +32,7 @@ const copyConfigIfNeeded = ({
 
 module.exports = (hexo, options = {}, callback) => {
     try {
-        const force = getBoolOption(options, ["force", "f"], false);
-        const legacy = getBoolOption(options, ["legacy", "l"], false);
+        const { force, legacy } = booleanOptions(options, [["force", "f"], ["legacy", "l"]]);
         const themeConfigPath = path.join(hexo.theme_dir, "_config.yml");
 
         if (!fs.existsSync(themeConfigPath)) {

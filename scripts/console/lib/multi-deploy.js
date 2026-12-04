@@ -1,4 +1,5 @@
 'use strict';
+const { booleanOptions } = require('../../utils/args');
 const { resolve } = require('../../utils/multi-deploy/config');
 const { acquire, snapshot } = require('../../utils/multi-deploy/workspace');
 const { build, verify } = require('../../utils/multi-deploy/build');
@@ -7,6 +8,7 @@ const { describe, fail } = require('../../utils/multi-deploy/errors');
 const { begin } = require('../../utils/multi-deploy/history');
 
 module.exports = async (hexo, action, args = {}) => {
+    args = booleanOptions(args, ['all', 'force', ['dry-run', 'dryRun'], 'debug', ['draft', 'drafts']]);
     let release;
     const states = {};
     const records = {};
@@ -56,7 +58,7 @@ module.exports = async (hexo, action, args = {}) => {
         }
         for (const [name, state] of Object.entries(states)) hexo.log.info(`[multi-${action}] ${name}: ${state}`);
     } catch (error) {
-        if ((args.debug || hexo.env?.debug) && error.diagnostic) {
+        if ((args.debug ?? hexo.env?.debug) && error.diagnostic) {
             hexo.log.error(`[multi-debug] ${JSON.stringify(error.diagnostic)}`);
         }
         for (const record of Object.values(records)) if (!record.value.finished_at) {

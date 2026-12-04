@@ -5,6 +5,9 @@
     escape: false,
     mid_size: 1
   }
+  if (is_home() && config.index_generator?.pagination_dir) {
+    options.format = config.index_generator.pagination_dir + '/%d/'
+  }
 #pagination.pagination-wrap
   if(!is_post())
     .pagination

@@ -29,71 +29,22 @@ mixin statistics
               | #{page_pv[1]}
 
       else if statistics_type == "counter"
-        - let counter_api = theme.statistics.counter.api || ''
-        - let enable_uv = theme.statistics.counter.uv || false
-        span#site-counter
-          span #{site_pv[0]}
+        - const counter = theme.statistics.counter
+        - const metric = counter.uv ? 'uv' : 'pv'
+        - const siteLabel = counter.uv ? site_uv : site_pv
+        - const pageLabel = counter.uv ? _p('footer.statistics.page_uv').split('{}') : page_pv
+        span#site-counter(data-api=counter.api || '' data-metric=metric)
+          span#counter-local(hidden)= _p('footer.statistics.local') + ' · '
+          span #{siteLabel[0]}
           span#counter-value -
-          span #{site_pv[1]}
+          span #{siteLabel[1]}
         if is_post()
           span.footer-right-separator |
           span#page-counter
-            span #{page_pv[0]}
+            span #{pageLabel[0]}
             span#page-counter-value -
-            span #{page_pv[1]}
-        script.
-          (function() {
-            var api = '#{counter_api}';
-
-            // Visitor ID: 从 cookie 读取或生成 UUID
-            function getVisitorId() {
-              var match = document.cookie.match(/dtc_uid=([^;]+)/);
-              if (match) return match[1];
-              var uid = crypto.randomUUID();
-              document.cookie = 'dtc_uid=' + uid + '; max-age=31536000; path=/; SameSite=Lax';
-              return uid;
-            }
-            var visitorId = getVisitorId();
-
-            // 计数
-            function count() {
-              if (api) {
-                fetch(api + '?page=' + encodeURIComponent(location.pathname) + '&uid=' + visitorId)
-                  .then(function(r) { return r.json(); })
-                  .then(function(d) {
-                    var sv = document.getElementById('counter-value');
-                    var pv = document.getElementById('page-counter-value');
-                    if (sv) sv.textContent = d.site_pv || 0;
-                    if (pv) pv.textContent = d.page_pv || 0;
-                  })
-                  .catch(function() {
-                    fallbackCount();
-                  });
-              } else {
-                fallbackCount();
-              }
-            }
-
-            // 无 API 时使用 localStorage
-            function fallbackCount() {
-              var visited = JSON.parse(localStorage.getItem('dtc_visited') || '{}');
-              var path = location.pathname;
-              var sv = document.getElementById('counter-value');
-              var pv = document.getElementById('page-counter-value');
-
-              // 页面访问计数（仅记录是否访问过）
-              if (!visited[path]) {
-                visited[path] = true;
-                localStorage.setItem('dtc_visited', JSON.stringify(visited));
-              }
-
-              var pageCount = Object.keys(visited).length;
-              if (sv) sv.textContent = pageCount;
-              if (pv) pv.textContent = visited[path] ? '1' : '0';
-            }
-
-            count();
-          })();
+            span #{pageLabel[1]}
+        script(type='module' src=url_for('/js/features/counter.js'))
 
 mixin copyright
   if (theme.footer.since.enable || false)

@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { getCdnImageConfig } = require("./cdn-image-config.js");
+const { localLogicalPath } = require("./cdn-image-url.js");
 
 const IMAGE_EXTENSIONS = new Set([
     ".avif",
@@ -15,10 +16,6 @@ const IMAGE_EXTENSIONS = new Set([
     ".svg",
     ".webp",
 ]);
-
-function isExternalUrl(value) {
-    return /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value);
-}
 
 function extractImageUrls(html) {
     const values = [];
@@ -69,12 +66,6 @@ function buildAssetIndex(hexo) {
     return index;
 }
 
-function resolveLogicalPath(post, rawUrl) {
-    if (!rawUrl || isExternalUrl(rawUrl)) return "";
-    const url = new URL(rawUrl, `https://doratiger.invalid/${post.path}`);
-    return decodeURIComponent(url.pathname).replace(/^\/+/, "");
-}
-
 function hashFile(sourcePath) {
     return crypto.createHash("sha256").update(fs.readFileSync(sourcePath)).digest("hex");
 }
@@ -83,7 +74,7 @@ async function findPostBodyImages(hexo) {
     const config = getCdnImageConfig(hexo);
     const assets = buildAssetIndex(hexo);
     const result = new Map();
-    const posts = hexo.model("Post").find({ published: true }).toArray();
+    const posts = hexo.locals.get("posts").find({ published: true }).toArray();
 
     for (const post of posts) {
         // `content` is post-render HTML and may already contain CDN rewrites.
@@ -91,7 +82,7 @@ async function findPostBodyImages(hexo) {
         // only valid basis for sync/check/prune idempotency.
         const sourceContent = post._content || post.raw || "";
         for (const rawUrl of extractImageUrls(sourceContent)) {
-            const logicalPath = resolveLogicalPath(post, rawUrl);
+            const logicalPath = localLogicalPath(rawUrl, post.path);
             const asset = assets.get(logicalPath);
             if (!asset || result.has(logicalPath)) continue;
 
@@ -120,5 +111,4 @@ module.exports = {
     IMAGE_EXTENSIONS,
     extractImageUrls,
     findPostBodyImages,
-    resolveLogicalPath,
 };

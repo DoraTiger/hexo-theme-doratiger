@@ -48,7 +48,7 @@ const port = async () => {
             footer: { community_records: { enable: true, items: [1, 2, 3].map(n => ({ name: `Record ${n}`, text: `Record ${n}`, url: `https://example.test/${n}` })) } },
         }));
         const code = '\n## Code\n\n```javascript\nconst message = "review";\nconsole.log(message);\n```\n';
-        write('source/_posts/review.md', '---\n' + JSON.stringify({title:'review',date:'2026-09-09',ai:{tools:[{name:'Example assistant with a long name',provider:'Example provider',model:'An explicitly declared model version'},{name:'Second tool'}],usage:['Research','Editing'],note:'Only the author can describe what was checked.'}}) + '\n---\n' + code);
+        write('source/_posts/review.md', '---\n' + JSON.stringify({title:'review',date:'2026-09-09',ai:{tools:[{name:'Example assistant with a long name',provider:'Example provider',model:'An explicitly declared model version'},{name:'Second tool'}],usage:['Research','Editing'],note:'Only the author can describe what was checked.'}}) + '\n---\n' + code + '\n[Query fixture](https://external.example.test/docs?a=1&b=2)\n');
         write('source/_posts/secret.md', '---\ntitle: secret\npassword: review-pass\ndate: 2026-09-09\n---\n' + code);
         const cli = path.join(host, 'node_modules/hexo/bin/hexo');
         for (const command of ['clean', 'generate']) {
@@ -122,6 +122,19 @@ const port = async () => {
                 ...(key === 'Enter' ? { text: '\r', unmodifiedText: '\r' } : {}) });
             await call('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode });
         };
+        await nav('/review/');
+        const expectedTarget = 'https://external.example.test/docs?a=1&b=2';
+        assert.equal(await ev("document.querySelector('a.external-link[data-redirect]').href"), expectedTarget);
+        const beforeRedirect = loads;
+        await ev("setTimeout(() => document.querySelector('a.external-link[data-redirect]').click(), 0); true");
+        for (let i = 0; i < 100 && loads === beforeRedirect; i++) await pause(100);
+        assert.equal(await ev("new URL(location.href).searchParams.get('url')"), expectedTarget);
+        assert.equal(await ev("document.getElementById('redirect-link').textContent"), expectedTarget);
+        assert.equal(await ev("document.getElementById('redirect-button').disabled"), false);
+        for (const invalid of ['', 'relative/path', 'mailto:reader@example.test']) {
+            await nav('/redirect/?url=' + encodeURIComponent(invalid));
+            assert.equal(await ev("document.getElementById('redirect-button').disabled"), true);
+        }
         await require('./layout-observation.cjs')({ ev, nav, size, pause, appearance, screenshot });
         await nav('/');
         for (const width of [1280, 1279, 1024, 768]) {

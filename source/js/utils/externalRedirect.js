@@ -6,19 +6,28 @@ const initExternalRedirect = () => {
         const link = event.target.closest("a.external-link[data-redirect]");
         if (!link) return;
         event.preventDefault();
-        let target = link.dataset.redirect;
-        try {
-            target = decodeURIComponent(target);
-        } catch (_) {
-            // A malformed legacy attribute should fall back to the browser's original link.
-            return;
-        }
-        window.location.assign(`${redirectPath}?url=${encodeURIComponent(target)}`);
+        window.location.assign(`${redirectPath}?url=${encodeURIComponent(link.href)}`);
     }, { capture: true });
 };
 
-// Injected from head_end before page markup and page-specific controllers.
-// Capture phase also intercepts links carrying target="_blank".
+function initConfirmation() {
+    const button = document.getElementById("redirect-button");
+    if (!button) return;
+
+    const raw = new URLSearchParams(window.location.search).get("url");
+    document.getElementById("redirect-link").textContent = raw || "";
+    let target;
+    try {
+        target = new URL(raw);
+    } catch {
+        return;
+    }
+    if (target.protocol !== "http:" && target.protocol !== "https:") return;
+    button.disabled = false;
+    button.addEventListener("click", () => window.location.assign(target.href));
+}
+
 initExternalRedirect();
+initConfirmation();
 
 export { initExternalRedirect };

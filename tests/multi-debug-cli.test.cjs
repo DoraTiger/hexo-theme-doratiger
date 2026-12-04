@@ -41,13 +41,13 @@ test('real Hexo debug reports a rejected local push without exposing server diag
         assert.equal(ordinary.status, 0, ordinary.stdout + ordinary.stderr);
         env.PATH = savedPath;
         const build = cli('multi-generate', 'test'); assert.equal(build.status, 0, build.stdout + build.stderr);
-        for (const debug of [false, true]) {
-            const result = cli('multi-push', 'test', ...(debug ? ['--debug'] : []));
+        for (const flag of [null, '--debug=false', '--no-debug', '--debug']) {
+            const result = cli('multi-push', 'test', ...(flag ? [flag] : []));
             assert.notEqual(result.status, 0);
             const output = result.stdout + result.stderr;
             assert.match(output, /MULTI_GIT/);
             assert.doesNotMatch(output, /PRIVATE_SENTINEL|private\.test/);
-            if (debug) assert.match(output, /\[multi-debug\].*"operation":"push".*github-rule-rejection/);
+            if (flag === '--debug') assert.match(output, /\[multi-debug\].*"operation":"push".*github-rule-rejection/);
             else assert.doesNotMatch(output, /\[multi-debug\]/);
         }
     } finally { fs.rmSync(root, { recursive: true, force: true }); }

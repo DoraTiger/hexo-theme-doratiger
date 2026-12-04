@@ -143,7 +143,16 @@ const readMergedThemeConfig = (hexo) => {
     // explicitly selected managed target. Ordinary builds have no target layer.
     const { merge: mergeOverrides } = require('../../utils/multi-deploy/config');
     const { readContext } = require('../../utils/multi-deploy/context');
-    themeMergeConfig = mergeOverrides(themeMergeConfig, hexo.config.theme_config, readContext(hexo));
+    const target = readContext(hexo);
+    themeMergeConfig = mergeOverrides(themeMergeConfig, hexo.config.theme_config, target);
+    const local = themeMergeConfig.search?.local;
+    if (String(local?.field_merge_strategy).toLowerCase() === 'replace' && target.search?.local?.field === undefined &&
+        rootThemeConfig?.search?.local?.field !== undefined && fs.existsSync(hexo.config_path)) {
+        // Hexo has already merged the two public YAML arrays by this point.
+        // Use the active site file's explicit list when it overrides the theme YAML.
+        const field = hexo.render.renderSync({ path: hexo.config_path })?.theme_config?.search?.local?.field;
+        if (field !== undefined) local.field = field;
+    }
     return themeMergeConfig;
 };
 

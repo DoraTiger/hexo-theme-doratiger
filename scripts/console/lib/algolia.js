@@ -1,5 +1,5 @@
 const log = require("../../utils/log");
-const { getBoolOption } = require("../../utils/args.js");
+const { booleanOptions } = require("../../utils/args.js");
 const { getPostsWithFields } = require("../../utils/posts.js");
 /**
  *
@@ -99,10 +99,11 @@ function preCheck(hexo) {
     };
 }
 
-module.exports = async (hexo, options, callback = (error) => { if (error) throw error; }) => {
+module.exports = async (hexo, options = {}, callback = (error) => { if (error) throw error; }) => {
+    options = booleanOptions(options, ['all', ['clean', 'c'], ['dry-run', 'dryRun', 'd'], ['draft', 'drafts']]);
+    if (options._?.length) throw new TypeError('Use --target <name> to select an Algolia target');
     if (options.target !== undefined || options.all) return require('./algolia-target')(hexo, options);
-    let option_clean = getBoolOption(options, ["clean", "c"], true);
-    let option_dry_run = getBoolOption(options, ["dry-run", "d"], false);
+    const clean = options.clean ?? true;
     let algoliaConfig = preCheck(hexo);
     if (!algoliaConfig) {
         const search = hexo.doratiger.config.search;
@@ -110,10 +111,11 @@ module.exports = async (hexo, options, callback = (error) => { if (error) throw 
         return callback();
     }
     log(hexo, `[algolia] url=${hexo.config.url} index=${algoliaConfig.index_name}`, `[algolia] url=${hexo.config.url} index=${algoliaConfig.index_name}`, 'info');
-    await hexo.database.load();
-    let posts = getPostsWithFields(hexo, algoliaConfig.fields);
+    // Hexo also initializes the tag and category relations used by the index.
+    await hexo.load();
+    const posts = getPostsWithFields(hexo, algoliaConfig.fields);
 
-    if (option_dry_run) {
+    if (options['dry-run']) {
         log(
             hexo,
             "本地运行模式，仅输出索引内容",
@@ -130,7 +132,7 @@ module.exports = async (hexo, options, callback = (error) => { if (error) throw 
         algoliaConfig.api_key
     );
 
-    if (option_clean) {
+    if (clean) {
         log(hexo, "清空索引", "cleaning index", "info");
         try {
             await algoliaClient.clearObjects({

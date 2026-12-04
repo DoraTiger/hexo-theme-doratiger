@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -273,6 +274,46 @@ test("encrypted post content keeps CDN image URLs after browser decryption", asy
     await hexo.exit();
 });
 
+test("Hexo CLI scans and rewrites the same published images and requires explicit prune confirmation", (t) => {
+    const site = createFixture(t);
+    const config = path.join(site, "_config.yml");
+    write(config, fs.readFileSync(config, "utf8").replace("posts/:title/", "notes/:title.html") + "future: false\n");
+    fs.appendFileSync(path.join(site, "_config.hexo-theme-doratiger.yml"), "  fallback: { enable: true }\n");
+    write(path.join(site, "source/_posts/demo.md"), "---\ntitle: Demo\ndate: 2000-01-01\n---\n" +
+        '<img src="files/a%23b%3F.png?x=1&amp;y=2#chart">');
+    write(path.join(site, "source/_posts/scheduled.md"), "---\ntitle: Scheduled\ndate: 2099-01-01\n---\n![future](/images/unused.png)");
+    const logicalPath = "notes/files/a#b?.png";
+    write(path.join(site, "source", logicalPath), "chart");
+    const manifestPath = path.join(site, "plugins/cdn_image/.hexo-cdn-image-manifest.json");
+    writeManifestAtomically(manifestPath, {
+        version: 1, provider: "qiniu", publicBaseUrl: "https://cdn.example.test", bucket: "",
+        entries: { [logicalPath]: { objectKey: "images/" + logicalPath, sha256: crypto.createHash("sha256").update("chart").digest("hex") } },
+    });
+    const cli = (...args) => {
+        const result = spawnSync(process.execPath, [path.join(hostDir, "node_modules/hexo/bin/hexo"), ...args], { cwd: site, encoding: "utf8" });
+        if (result.error) throw result.error;
+        return { status: result.status, output: result.stdout + result.stderr };
+    };
+    for (const args of [["clean"], ["cdn", "check"], ["generate"]]) {
+        const result = cli(...args);
+        assert.equal(result.status, 0, result.output);
+        assert.doesNotMatch(result.output, /^(?:ERROR|FATAL)\s/m);
+    }
+    const page = fs.readFileSync(path.join(site, "public/notes/demo.html"), "utf8");
+    assert.ok(page.includes('src="https://cdn.example.test/images/notes/files/a%23b%3F.png?x=1&amp;y=2#chart"'));
+    assert.ok(page.includes('data-cdn-image-fallback-src="files/a%23b%3F.png?x=1&amp;y=2#chart"'));
+    assert.ok(!fs.existsSync(path.join(site, "public/notes/scheduled.html")));
+    const preview = cli("cdn", "prune", "--apply=false", "--yes=false");
+    assert.equal(preview.status, 0, preview.output);
+    assert.match(preview.output, /prune dry-run/);
+    const unconfirmed = cli("cdn", "prune", "--apply", "--yes=false");
+    assert.notEqual(unconfirmed.status, 0);
+    assert.match(unconfirmed.output, /requires --apply --yes/);
+    const invalid = cli("cdn", "prune", "--apply=maybe", "--yes");
+    assert.notEqual(invalid.status, 0);
+    assert.match(invalid.output, /--apply must be true or false/);
+});
+
 test("HTML rewrite uses manifest object keys and preserves external URLs and suffixes", (t) => {
     const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), "doratiger-cdn-rewrite-"));
     t.after(() => fs.rmSync(fixtureDir, { recursive: true, force: true }));
@@ -420,4 +461,16 @@ test("Qiniu provider restricts delete requests to a signed manifest object key",
     assert.equal(calls[0].host, "rs-z0.qiniuapi.com");
     assert.match(calls[0].path, /^\/delete\//);
     assert.equal(JSON.stringify(calls[0]).includes("test-secret-key"), false);
+});
+
+test("Qiniu prune can retry an already deleted object and reports other errors", async () => {
+    const statuses = [200, 503, 612, 200];
+    const provider = createQiniuProvider({ bucket: "test-bucket", region: "z0", accessKey: "test", secretKey: "test" }, {
+        async request() { return { statusCode: statuses.shift() }; },
+    });
+    await provider.remove("a");
+    await assert.rejects(provider.remove("b"), /503/);
+    await provider.remove("a");
+    await provider.remove("b");
+    assert.equal(statuses.length, 0);
 });

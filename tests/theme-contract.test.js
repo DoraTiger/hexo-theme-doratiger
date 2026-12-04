@@ -113,30 +113,33 @@ test("theme honors a subpath root across generated assets, routes, and metadata"
     const terms = fs.readFileSync(path.join(fixtureDir, "public", "terms", "index.html"), "utf8");
     const css = fs.readFileSync(path.join(fixtureDir, "public", "css", "main.css"), "utf8");
 
-    const counterValues = {
-        "counter-value": { textContent: "-" },
-        "page-counter-value": { textContent: "-" },
-    };
-    const counterScript = index.match(/<script>\(function\(\)[\s\S]*?<\/script>/)?.[0]
-        ?.replace(/^<script>|<\/script>$/g, "");
-    assert.ok(counterScript, "the generated page must include the counter script");
-    vm.runInNewContext(counterScript, {
-        crypto: { randomUUID: () => "generated-visitor" },
-        document: {
-            cookie: "dtc_uid=fixture-visitor",
-            getElementById: (id) => counterValues[id] || null,
-        },
-        fetch: () => Promise.resolve({
-            json: () => Promise.resolve({ site_pv: 5039, page_pv: 31, site_uv: 200, page_uv: 1 }),
-        }),
-        localStorage: { getItem: () => null, setItem: () => {} },
-        location: { pathname: "/hello/" },
-    });
-    await new Promise((resolve) => setImmediate(resolve));
-    assert.equal(counterValues["counter-value"].textContent, 5039,
-        "the total-visits label must show site_pv rather than site_uv");
-    assert.equal(counterValues["page-counter-value"].textContent, 31,
-        "the page-views label must show page_pv rather than page_uv");
+    assert.match(index, /id="site-counter" data-api="https:\/\/counter\.example\.test\/count" data-metric="uv"/);
+    assert.match(index, /src="\/blog\/js\/features\/counter.js"/);
+    const counterScript = fs.readFileSync(path.join(fixtureDir, "public/js/features/counter.js"), "utf8");
+    let stored = JSON.stringify({ "/older/": true });
+    async function runCounter(metric, api) {
+        const nodes = {
+            "site-counter": { dataset: { metric, api } },
+            "counter-local": { hidden: true },
+            "counter-value": {}, "page-counter-value": {},
+        };
+        await vm.runInNewContext(counterScript, {
+            URL,
+            document: { cookie: "dtc_uid=fixture", getElementById: id => nodes[id] },
+            fetch: async endpoint => {
+                assert.equal(endpoint.searchParams.get("uid"), "fixture");
+                return { ok: true, json: async () => ({ site_pv: 5039, page_pv: 31, site_uv: 200, page_uv: 1 }) };
+            },
+            localStorage: { getItem: () => stored, setItem: (_, value) => { stored = value; } },
+            location: { href: "https://example.test/hello/", pathname: "/hello/" },
+        });
+        return [nodes["counter-value"].textContent, nodes["page-counter-value"].textContent, nodes["counter-local"].hidden];
+    }
+    assert.deepEqual(await runCounter("uv", "/count"), [200, 1, true]);
+    assert.deepEqual(await runCounter("pv", "/count"), [5039, 31, true]);
+    assert.deepEqual(await runCounter("pv", ""), [2, 1, false]);
+    assert.deepEqual(await runCounter("pv", ""), [3, 2, false]);
+    assert.deepEqual(await runCounter("uv", ""), [1, 1, false]);
 
     assert.match(index, /href="\/blog\/css\/main\.css"/);
     assert.match(index, /src="\/blog\/js\/main\.js"/);
@@ -169,16 +172,20 @@ test("theme honors a subpath root across generated assets, routes, and metadata"
             && index.indexOf("Felicity ICP demo") < index.indexOf("Remote record demo"),
         "community records must preserve their configured order",
     );
-    assert.match(index, /class="external-link" data-redirect="https%3A%2F%2Fexternal\.example\.test%2Fdocs"/);
+    assert.match(index, /class="external-link" data-redirect/);
     assert.doesNotMatch(index, /external\.example\.test\/docs[^>]*target="_blank"/);
     assert.match(index, /<html[^>]*data-redirect-path="\/blog\/redirect\/"/);
+    assert.ok(
+        index.indexOf('id="search-container"') > index.indexOf('</footer>'),
+        "the search dialog must be outside the filtered header shell"
+    );
+
     const redirectScriptIndex = index.indexOf('<script type="module" src="/blog/js/utils/externalRedirect.js"></script>');
     assert.ok(redirectScriptIndex >= 0, "the global redirect listener must be injected when enabled");
     assert.ok(redirectScriptIndex < index.indexOf("<body"), "the redirect listener must register before page content");
     const redirectModule = fs.readFileSync(path.join(themeDir, "source", "js", "utils", "externalRedirect.js"), "utf8");
     assert.match(redirectModule, /a\.external-link\[data-redirect\]/);
-    assert.match(redirectModule, /decodeURIComponent\(target\)/);
-    assert.match(redirectModule, /encodeURIComponent\(target\)/);
+    assert.match(redirectModule, /encodeURIComponent\(link\.href\)/);
     assert.match(redirectModule, /capture:\s*true/);
     assert.match(page404, /window\.location\.href = '\/blog\/'/);
     assert.match(page404, / seconds until returning home/);
@@ -222,12 +229,8 @@ test("theme emits selectable celestial appearance tokens", async (t) => {
     assert.match(index, /id="header-right-appearance"/);
     assert.match(index, /class="header-right-appearance-symbol"[^>]*aria-hidden="true">🌙<\/span>/);
     assert.doesNotMatch(index, /header-right-appearance-(?:track|thumb|icon)/);
-    assert.match(index, /id="search-container"[^>]*role="dialog"[^>]*aria-modal="true"/);
+    assert.doesNotMatch(index, /id="search-container"|searchConfig\.algolia/);
     assert.match(index, /id="celestial-orbit"/);
-    assert.ok(
-        index.indexOf('id="search-container"') > index.indexOf('</footer>'),
-        "the search dialog must be outside the filtered header shell"
-    );
     assert.match(post, /id="sidebar-menu-switch"/);
     assert.match(post, /data-toc-label="Table of Contents"[^>]*><span>Table of Contents<\/span>/);
     assert.match(post, /data-info-label="Site Overview"/);
@@ -394,6 +397,7 @@ test("documented page and search switches generate only their enabled surfaces",
     write(path.join(fixtureDir, "_config.hexo-theme-doratiger.yml"), [
         "category: { enable: false }", "tag: { enable: false }", "about: { enable: false }",
         "terms: { enable: false }", "privacy: { enable: false }", "page404: { enable: false }",
+        "sidebar: { info: { enable: false, user: DISPLAY_DISABLED }, social: { enable: true, item: [{ text: DISPLAY_SOCIAL, url: /social/ }] } }",
         "redirect: { enable: false }", "statistics: { enable: true, type: counter, counter: { api: '', uv: true } }",
         "search:", "  enable: true", "  type: local", "  local:", "    path: switch-search.json", "    field: [post]", "    field_merge_strategy: replace", "    content: true", "    content_max_length: 64",
     ].join("\n") + "\n");
@@ -408,6 +412,8 @@ test("documented page and search switches generate only their enabled surfaces",
     const index = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
     assert.match(index, /id="header-right-search"/);
     assert.match(index, /id="site-counter"/);
+    assert.doesNotMatch(index, /DISPLAY_DISABLED|id="comment-container"|maximum-scale/);
+    assert.match(index, /DISPLAY_SOCIAL/);
     assert.doesNotMatch(index, /externalRedirect\.js/);
     await hexo.exit();
 });
@@ -421,7 +427,7 @@ test("provider, resource, encryption, sitemap, and robots switches generate thei
     fs.symlinkSync(themeDir, path.join(fixtureDir, "themes", "hexo-theme-doratiger"), "dir");
     write(path.join(fixtureDir, "_config.yml"), "title: Provider fixture\nlanguage: en\nurl: https://example.test\nroot: /\ntheme: hexo-theme-doratiger\npermalink: :title/\n");
     write(path.join(fixtureDir, "_config.hexo-theme-doratiger.yml"), [
-        "resource: { enable_cdn: true }",
+        "resource: { enable_cdn: true, valine: { enable_cdn: false } }",
         "search: { enable: true, type: algolia, algolia: { app_id: fixture-app, search_key: fixture-search, index_name: fixture-index } }",
         "post: { highlight: { enable: true, type: highlight.js } }",
         "statistics: { enable: true, type: busuanzi, busuanzi: { pv: true, uv: true } }",
@@ -431,6 +437,7 @@ test("provider, resource, encryption, sitemap, and robots switches generate thei
         "robots: { enable: true, disallow: [/private/] }",
     ].join("\n") + "\n");
     write(path.join(fixtureDir, "source", "_posts", "secret.md"), "---\ntitle: Secret\ndate: 2026-09-05\npassword: fixture-pass\n---\nThis plaintext must not be published.");
+    write(path.join(fixtureDir, "source", "_posts", "quiet.md"), "---\ntitle: Quiet\ncomments: false\ndate: 2026-09-05\n---\nNo comments.");
     const hexo = new Hexo(fixtureDir, { silent: true });
     await hexo.init(); await hexo.load(); await hexo.call("generate", { force: true });
     const publicDir = path.join(fixtureDir, "public");
@@ -440,6 +447,10 @@ test("provider, resource, encryption, sitemap, and robots switches generate thei
     assert.match(index, /https:\/\/cdn\.jsdelivr\.net\/gh\/highlightjs/);
     assert.match(index, /busuanzi_value_site_uv/);
     assert.doesNotMatch(index, /src="\[&quot;/);
+    assert.doesNotMatch(index, /new Valine\(|Valine\.min\.js|id="comment-container"/);
+    const quiet = fs.readFileSync(path.join(publicDir, "quiet", "index.html"), "utf8");
+    assert.doesNotMatch(quiet, /new Valine\(|Valine\.min\.js|id="comment-container"/);
+    assert.match(post, /src="\/lib\/valine\/[^"]+\/Valine\.min\.js"/);
     assert.match(post, /new Valine\(/);
     assert.match(post, /hexo-encrypt/);
     assert.doesNotMatch(post, /This plaintext must not be published/);

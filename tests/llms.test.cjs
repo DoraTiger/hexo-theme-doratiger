@@ -40,6 +40,7 @@ try {
     write('_config.yml', config);
     post('guide', { sitemap: false }, [
         '[manual](../docs/) and ![diagram](./flow.png)',
+        '', '\\# literal heading', '', '\\- literal list', '', '1\\. literal number',
         '', '```js', 'const value = "a < b";', '```',
     ].join('\n'));
     post('private', { password: 'individual password' });
@@ -60,6 +61,9 @@ try {
     assert.doesNotMatch(read(output, 'sitemap.xml'), /\/guide\//);
     assert.match(edition, /\[manual\]\(<?https:\/\/primary\.example\/blog\/docs\/?>?\)/);
     assert.match(edition, /!\[diagram\]\(<?https:\/\/primary\.example\/blog\/guide\/flow\.png>?\)/);
+    for (const line of ['\\# literal heading', '\\- literal list', '1\\. literal number']) {
+        assert.ok(edition.split('\n').includes(line), line);
+    }
     assert.match(edition, /(?:`{3,}|~{3,})[^\n]*\nconst value = "a < b";\n(?:`{3,}|~{3,})/);
     assert.match(read(output, 'tagged/index.html'), /class="hexo-encrypt"/);
     assert.ok(fs.existsSync(path.join(output, 'draft/index.html')), 'draft is visible to this preview build');

@@ -1,5 +1,6 @@
 'use strict';
 const { spawn } = require('node:child_process');
+const { hasHexoError } = require('./process');
 
 function start(prepared, options) {
     const args = [prepared.cli, 'server', '--port', String(options.port), '--ip', options.ip];
@@ -12,7 +13,7 @@ function start(prepared, options) {
     // secrets. Keep only a bounded window to recognize the CLI lifecycle.
     const consume = data => {
         tail = (tail + data.toString()).slice(-8192);
-        if (/\b(?:ERROR|FATAL)\b/.test(tail)) {
+        if (hasHexoError(tail)) {
             rejectReady(error(/Port .*used|EADDRINUSE/.test(tail) ? 'PORT' : 'SERVER'));
             child.kill('SIGTERM');
         } else if (!ready && /Hexo is running at/.test(tail)) {

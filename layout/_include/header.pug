@@ -22,9 +22,10 @@ mixin header-appearance
   nav#header-left-menu-list(aria-label=_p('header.navigation.menu') aria-hidden='true' tabindex='-1')
     button#header-left-menu-close.chrome-control.chrome-control-icon.chrome-control-round(type='button' aria-label=_p('header.navigation.close'))
       i.fas.fa-times(aria-hidden='true')
+    - const menuPaths = { home: config.index_generator?.path || '/', archives: config.archive_dir, categories: config.category_dir, tags: config.tag_dir }
     each item in (theme.header.menu || [])
       - let i18n = item.key + ".menu"
-      a.header-left-menu-list-item.chrome-mobile-control(href=url_for(item.url))= _p(i18n)
+      a.header-left-menu-list-item.chrome-mobile-control(href=url_for(item.url || menuPaths[item.key]))= _p(i18n)
 
 #header-center
 

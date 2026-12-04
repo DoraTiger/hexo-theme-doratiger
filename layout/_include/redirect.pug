@@ -8,23 +8,5 @@
     div.redirect-content-tips!= redirectTips
     .redirect-content-url
       span= redirectMessage
-      a#redirect-link= ""
-    button#redirect-button.redirect-button!= redirectButtonText
-script.
-  function getURLParam(param) {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get(param);
-  }
-
-  const redirectLink = document.getElementById('redirect-link');
-  const targetURL = getURLParam('url');
-  if (targetURL) {
-    redirectLink.textContent = targetURL;
-  }
-
-  const redirectButton = document.getElementById('redirect-button');
-  redirectButton.addEventListener('click', function() {
-    if (targetURL) {
-      window.location.href = targetURL;
-    }
-  });
+      span#redirect-link
+    button#redirect-button.redirect-button(type='button' disabled)= redirectButtonText

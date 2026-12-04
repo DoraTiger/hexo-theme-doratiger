@@ -45,7 +45,7 @@ async function publish(target, artifact, work, { force = false, progress = () =>
     for (const name of fs.readdirSync(directory)) if (name !== '.git') fs.rmSync(path.join(directory, name), { recursive: true, force: true });
     if (digest(JSON.stringify(tree(artifact.artifact))) !== artifact.treeHash) fail('ARTIFACT');
     copy(artifact.artifact, directory);
-    await git(['add', '--all', '--', '.'], directory);
+    await git(['add', '--force', '--all', '--', '.'], directory);
     const nextTree = await git(['write-tree'], directory);
     if (owned && nextTree === await git(['rev-parse', 'HEAD^{tree}'], directory)) return { status: 'unchanged', commit: await git(['rev-parse', 'HEAD'], directory) };
     await git(['commit', '--allow-empty', '-m', `${target.publish.message || `Publish ${target.name}`}\n\nDoratiger-Target: ${target.name}\nDoratiger-Artifact: ${artifact.treeHash}`], directory, target.identity);

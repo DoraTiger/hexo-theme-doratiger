@@ -1,9 +1,5 @@
 # Hexo Theme DoraTiger 设计文档
 
-> 最后更新: 2026-09-05
-
----
-
 ## 1. 整体架构
 
 ### Canonical 与收录元数据
@@ -12,29 +8,23 @@
 
 `scripts/utils/sitemap.js` 统一计算条目与文件计划：sitemap 生成器负责 XML/TXT 序列化，robots 仅声明计划中的文件，不依赖生成器执行顺序。跨域镜像无规范条目时不生成空 sitemap，也不添加抓取禁令。
 
-`tests/canonical.test.cjs` 使用真实 Hexo CLI 验证普通与 multi 构建、分页、中文与子目录、全站/单页开关、同站别名、镜像独有页面、JSON-LD、非法地址和 sitemap/robots 一致性；在磁盘缓存临时目录测试，不调用远端发布。
-
 ### Markdown 阅读版
 
 Hexo 在生成阶段调用 `doratiger_llms`。生成器从当前目标的 `locals.posts` 取已渲染正文，避免把 Front Matter 或 Hexo 标签源码发布到阅读版里。它共用主题的 canonical 地址规则，每篇文章的 `.md` 路由和 `llms.txt` 中的对应链接在同一次遍历中生成。入口配置和逐篇排除规则见[配置文档](./CONFIG.md#markdown-阅读版llms)。
 
 ### 多目标构建、预览与发布
 
-Algolia `--all` 与 `--target` 共用 `algolia-target.js` 和 multi 目标解析器；一次捕获源文件快照，逐目标 prepare/generate/index，遇错退出并清理。不开新调度层，不改变公共配置命令，不自动回滚远端索引。
+`algolia-target.js` 为 `--target` 和 `--all` 捕获一份输入快照，再逐个准备目标配置、运行 Hexo 构建和索引命令。每个目标有自己的工作目录和数据库。索引命令调用 `hexo.load()`，让 Hexo 恢复过滤加密文章所需的标签关系。`site.js` 检查目标索引名与环境变量是否一致。任何一步失败都会终止后续目标并清理临时目录，已写入的远端记录会保留。
 
-`algolia-target.js` 只负责目标命令编排，复用 resolve/capture/prepare 与真实 Hexo CLI，先 generate 再运行原 Algolia 命令，finally 清理临时副本；不重复配置合并、不借用公共数据库、不接入 Git 发布。`site.js` 在共享准备入口拒绝环境索引与目标显式索引冲突，保持页面查询和远端写入一致。目标命令默认远端更新仍需用户显式执行，测试使用 dry-run。
+`pages.js` 处理 `publish.pages`。Hexo 生成站点后，它在记录产物摘要前写入 `.nojekyll` 及配置的 `CNAME`。若源文件或生成器已提供 `CNAME`，域名必须与目标配置一致。
 
-`pages.js` 独立负责 `publish.pages` 校验与 GitHub Pages 文件适配。真实 Hexo 生成后、产物树摘要记录前，按目标显式添加 `.nojekyll` 和可选 `CNAME`；源文件/生成器 CNAME 冲突拒绝，不推断站点域名、不修改共享 source，也不耦合 Git transport。`multi-pages.test.cjs` 使用真实 CLI 与本地裸仓库验证目标隔离、文件复用/冲突、关闭与省略配置、重复推送及篡改拒绝。命令仍为 `multi-*`，帮助描述标明 DoraTiger 来源。
-
-本地回归需将 `TMPDIR` 指向磁盘缓存目录（例如 `~/.cache/hexo-theme-doratiger`），避免大体积副本占满 tmpfs；串行执行，测试结束清理副本，仅保留需要的日志。中断后核实进程与目录归属再清理，不删除开发 worktree 或用户备份。
-
-Git 错误诊断由 `diagnostics.js` 单独分类，`process.js` 仅附带白名单元数据；console 在 `--debug` 时输出，不持久化原始 stderr、参数或环境。`multi-debug-cli.test.cjs` 通过真实 Hexo CLI 和拒绝推送的本地 hook 验证默认静默、调试分类及敏感信息不外泄。
+Git 错误诊断由 `diagnostics.js` 单独分类，`process.js` 仅附带白名单元数据；console 在 `--debug` 时输出，不持久化原始 stderr、参数或环境。
 
 输入快照区分内容与运行数据：宿主按允许的输入目录收集，主题根目录排除构建缓存与开发文档；内容中的 `public/`、`db.json` 不按名称删除。敏感元数据仍逐层排除，其他静态内容交给真实 Hexo 的 `skip_render`、`include`、`exclude` / `ignore` 处理。构建与预览共用该边界，不再维护独立静态文件发布规则。
 
 `multi-generate/multi-push/multi-deploy` 在 console 埋点无条件注册，执行时检查公共主题配置。Hexo 根目录的主题主配置 `_config.hexo-theme-doratiger.yml` 统一管理 `multi_deploy` 开关、运行参数、目标注册和全部 `publish` 参数；主题仓库的 `_config.yml` 提供默认模板。目标子配置只含 `site` 与 `theme`，仅负责个性化覆盖，不承载发布参数，也不能重定义 `multi_deploy`。前者用于隔离目录中的有效站点配置，后者通过私有构建上下文进入既有 `ready` 提前合并路径，优先级高于公共 `theme_config`；未填写字段继承公共配置，对象递归合并、数组替换、`false` 生效。普通构建不加载目标文件。
 
-`scripts/utils/multi-deploy/` 按配置校验、文件边界、输入快照、构建记录、子进程调用拆分；`publishers/git.js` 仅接收已经验证的产物，`git-auth.js` 单独处理环境变量令牌和 HTTPS 认证。运行状态默认位于宿主 `plugins/multi_deploy`，不是主题脚本聚合目录。每个目标通过真实 Hexo CLI 在独立 cwd 构建，不在同一个实例中切换配置。Git 使用专属目录及显式分支，默认拒绝未知归属和非快进，不复用普通 deployer 的缓存。只有 `multi-push --force` 允许接管及强推，过期或篡改产物始终拒绝。提交信息可配置，内部 trailer 固定追加；姓名和邮箱按目标覆盖，不修改全局 Git。
+`scripts/utils/multi-deploy/` 按配置校验、文件边界、输入快照、构建记录、子进程调用拆分；`publishers/git.js` 仅接收已经验证的产物，`git-auth.js` 单独处理环境变量令牌和 HTTPS 认证。运行状态保存在宿主的 `plugins/multi_deploy`。每个目标在独立工作目录启动 Hexo CLI，拥有各自的配置、路由和文章数据。Git 使用专属目录及显式分支，默认拒绝未知归属和非快进，不复用普通 deployer 的缓存。只有 `multi-push --force` 允许接管及强推，过期或篡改产物始终拒绝。提交信息可配置，内部 trailer 固定追加；姓名和邮箱按目标覆盖，不修改全局 Git。
 
 `multi-server` 通过独立 console 入口调用 `server.js` 管理会话，`server-process.js` 管理长驻 Hexo CLI 子进程；`site.js` 为构建和预览共用的配置准备模块。配置重载复用 `themeConfig.js` 的合并函数，不另建优先级体系。默认模式轮询输入元数据，变更后从新快照重启，避免热更新遗漏配置、模板和已删除文章；真正复制时仍验证内容摘要。`server-snapshot.js` 为每次尝试分配独立私有目录，连续保存引发的快照竞态可重试，未完成副本立即回收，不移除仍在服务的旧副本；配置和渲染错误仍终止。预览位于系统私有临时目录，与发布工作目录分离，不占用长期发布锁。静态模式在短期锁内校验并复制最新产物，之后只服务副本，不更新 latest 或历史。
 
@@ -44,7 +34,7 @@ Git 错误诊断由 `diagnostics.js` 单独分类，`process.js` 仅附带白名
 
 运行维护由独立 `history.js` 与 `cleanup.js` 实现，通过 console 埋点注册 `multi-history` 和 `multi-clean`。记录在持锁运行中原子写入，网络 push 前标记阶段，网络失败或中断保守视作未确认；维护命令只解析公共目标名、运行目录和保留策略，不加载目标 profile 或连接远端。清理先生成完整清单，实际删除共用工作目录锁，按目标保留构建/记录、保护 latest，并保留其他目标仍引用的共享输入。CLI 集成测试覆盖清理预览/确认、锁与路径拒绝、保留规则、清理后再次推送及远端已成功但验证中断的记录语义。
 
-测试：`HEXO_HOST_DIR=/path/to/hexo MULTI_KEEP_FIXTURE=1 node tests/multi-deploy.test.cjs` 创建本地 bare 目标并检查提交树、幂等、删除、失败与重试；随后 `node tests/multi-deploy-browser.cjs /tmp/doratiger-multi-test-<id>` 从这些仓库克隆部署结果，在 Chromium 检查日夜、窄屏、搜索和评论开关。浏览器测试需要 Node.js 22+ 与 Chromium；外部评论 API 被阻断，不代表真实评论服务的登录/发布已验证。
+测试：`HEXO_HOST_DIR=/path/to/hexo MULTI_KEEP_FIXTURE=1 node tests/multi-deploy.test.cjs` 创建本地 bare 目标并检查提交树、幂等、删除、失败与重试；随后 `node tests/multi-deploy-browser.cjs /path/to/retained-fixture` 从这些仓库克隆部署结果，在 Chromium 检查日夜、窄屏、搜索和评论开关。浏览器测试需要 Node.js 22+ 与 Chromium。测试在浏览器中阻断外部评论 API，登录与提交需在相应服务上单独验证。
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -109,16 +99,8 @@ Git 错误诊断由 `diagnostics.js` 单独分类，`process.js` 仅附带白名
 **✅ 正确**（分别定义）：
 ```stylus
 #header-left { }
-#header-left-menu-icon { }     // 如果需要嵌套，用自定义选择器
+#header-left-menu-icon { }
 #header-right { }
-```
-
-**或保持嵌套但加前缀**：
-```stylus
-#header-left {
-  &#-menu-icon { }             // 这样仍然生成 #header-left-menu-icon
-  &#-menu-list { }             // 仍然生成 #header-left-menu-list
-}
 ```
 
 #### 规则 3：混合体系中class需特殊处理
@@ -148,29 +130,13 @@ Git 错误诊断由 `diagnostics.js` 单独分类，`process.js` 仅附带白名
 4. **测试页面**
    - [ ] 在浏览器中验证样式是否正常应用
 
-### 现状模块分类
-
-| 模块 | 选择器类型 | 对齐状态 | 说明 |
-|------|-----------|--------|------|
-| post | class | ✅ 完全对齐 | 纯 class 体系，递归嵌套正确 |
-| header | ID | ⚠️ 部分对齐 | ID 顶层正确，子元素需验证 |
-| footer | 混合 | ⚠️ 保持原状 | ID 顶层 + class 子组件，无需改 |
-| sidebar | class | ⚠️ 部分对齐 | 存在一些手写的扁平选择器 |
-| archive | 混合 | ❌ 不一致 | Pug 用 class（`.archive-title`），Stylus 用 ID（`#archive-title`） |
-| tags | 混合 | ❌ 不一致 | Pug 用 class（`.tags-title`），Stylus 用 ID（`#tags-title`） |
-| categories | 混合 | ❌ 不一致 | Pug 用 class（`.categories-title`），Stylus 用 ID（`#categories-title`） |
-
-**重要说明**：archive、tags、categories 的不一致是由于 Hexo 插件生成的 HTML 结构使用 class，但 Stylus 中也定义了 ID 版本（可能出于兼容性）。**不应强行改变这些，应保持现状以兼容 Hexo 插件逻辑。**
-
 ---
 
 ## 3. 视觉系统
 
 ### 目标与边界
 
-主题以“星空”为核心识别，不把它降格为单纯背景图。视觉系统升级为同一片天空的两种状态：默认 **夜航（night）** 保留深色星幕、月光金与冷蓝星光；可选 **日照（day）** 使用天空白、日晕、暖金与蓝灰，而不是纯白页面上放一个太阳图标。`system` 模式按系统偏好选择两者。
-
-本轮允许破坏性调整主题样式配置与 DOM/CSS 选择器，但不改变文章内容、Hexo 路由、构建期扩展命令或 CDN 图片生命周期。主题不引入运行时第三方依赖。
+夜航以深蓝星空和月亮为背景，日照使用浅蓝天幕、太阳和云层。`style.appearance` 默认为 `night`，可选 `day` 或跟随系统的 `system`。
 
 ### 设计令牌与配置边界
 
@@ -261,11 +227,11 @@ style:
 `node tests/ui-regression.cjs` 使用独立临时站点调用 Hexo CLI 构建，并启动本地 Chromium 做布局和交互断言；需要可执行的 `chromium`（或 `CHROMIUM` 路径）及宿主 `node_modules`。测试阻断远程请求，不读取私人配置；评论服务的登录、发布和服务端响应不在该测试范围。
 
 - `control-surface()` 提供统一按钮表面和扫光反馈，`action-control()` 提供实心操作，`form-field()` 提供输入框颜色与焦点样式。组件只补充尺寸、排列与必要图标，避免重复定义同一按钮。
-- Twikoo 的 Element UI 生成结构由评论适配层接入以上 Mixin：普通按钮与主操作共用尺寸，组合输入框保留拼接结构，窄屏操作行可换行。移动端隐藏输入区头像，为表单保留宽度，但保留评论列表头像；空预览容器不显示边框。不只覆盖发送按钮，也不改变第三方事件绑定。
+- Twikoo 的 Element UI 生成结构由评论适配层接入以上 Mixin：普通按钮与主操作共用尺寸，组合输入框保留拼接结构，窄屏操作行可换行。移动端隐藏输入区头像，为表单保留宽度，但保留评论列表头像；空预览容器不显示边框。
 - 日间强调色由配置色加深得到，实心按钮的文字与背景成对设置；高亮语法使用 `--dt-code-*` 令牌，显式日间与系统日间复用同一套调色板。
 - `utils/content.js` 统一初始正文与解密正文的复制/高亮初始化；复制事件幂等绑定。赞赏事件位于 `features/sponsor.js`，Pug 仅声明按钮和隐藏面板。
-- Hero 和 404 共用 `canvasMotion.js` 管理减少动效和后台暂停；星空保持既有实现与视觉流向。
-- 社区记录按实际配置数量生成容器查询，第 n 项阈值为 `63 + 11 × (n - 1) rem`，从末项开始收起，不再只处理前两项。
+- Hero 和 404 共用 `canvasMotion.js` 管理减少动效和后台暂停。
+- 社区记录按实际配置数量生成容器查询，第 n 项阈值为 `63 + 11 × (n - 1) rem`，从末项开始收起。
 
 ### CSS 导入顺序（main.styl）
 
@@ -313,8 +279,8 @@ document.addEventListener("DOMContentLoaded", () => {
 ### 加载方式
 
 - **main.js**：通过 injector 注入为 `<script type="module">`（body 结束前）
-- **localSearch.js**：通过 header.pug 的 `<script>` 标签直接加载
-- **algolia 相关**：通过 CDN `<script>` 标签加载
+- `main.js` 导入本地搜索模块，搜索弹窗提供索引路径和界面文案。
+- 开启 Algolia 后，资源注入器按主题配置加载本地或 CDN 资源。
 
 ---
 
@@ -332,7 +298,7 @@ _layout.pug (根布局)
 ├── header.pug (导航 + 搜索)
 ├── content (block 插槽)
 ├── footer.pug (版权 + 统计)
-└── 内联 script (重定向拦截)
+└── search.pug (开启搜索时显示弹窗)
 ```
 
 ### 页面模板
@@ -371,6 +337,7 @@ _layout.pug (根布局)
 | `categories.js` | 分类页 |
 | `redirect.js` | 重定向页 |
 | `local-search.js` | search.json 索引 |
+| `llms.js` | Markdown 阅读版与 `llms.txt` 索引 |
 
 ### Filters（内容过滤器）
 
@@ -386,10 +353,11 @@ _layout.pug (根布局)
 | 文件 | 功能 |
 |------|------|
 | `injector-resource.js` | CSS/JS 资源注入 |
-| `injector-comments.js` | 评论系统脚本 |
 | `injector-search.js` | 搜索配置注入 |
 | `injector-config.js` | 主题配置注入 |
 | `injector-cdn-image-fallback.js` | 可选的 CDN 图片本地回退监听器 |
+
+文章和关于页通过共享的评论组件输出挂载节点。`comment_assets` 模板 helper 随该节点加载选定平台的资源并初始化。首页、归档和关闭评论的文章无需加载评论库。
 
 ### Console（命令）
 
@@ -403,23 +371,29 @@ _layout.pug (根布局)
 
 搜索、Sitemap、文章加密与正文图片 CDN 都由主题注册的 Hexo generator、filter、injector 或 console 命令实现，不依赖同名第三方 Hexo 插件。Algolia 索引管理是唯一需要宿主显式安装 SDK 的功能；主题不修改宿主的依赖、忽略规则或提交策略。
 
+本地搜索和 Algolia 共用文章收录规则，从 Hexo 当前可发布的文章中选取记录。作者可以用 `search: false` 排除文章，密码和标签加密文章即使允许搜索也只提供公开元数据。普通 `hexo algolia` 会加载源文件，站点首次建索引也可直接运行。
+
 ---
 
 ## 7. 配置体系
 
 ### 配置优先级
 
-```
-1. 主题 _config.yml (默认值)
-2. _config.hexo-theme-doratiger.yml (用户覆盖)
-3. 文章 front-matter (单篇覆盖)
-```
+同名字段按以下顺序覆盖。
+
+1. 主题默认值 `_config.yml`
+2. 旧版站点配置 `source/_data/doratiger_config.yml`
+3. 博客根目录的 `_config.hexo-theme-doratiger.yml`
+4. 站点 `_config.yml` 中的 `theme_config`
+5. 多目标命令所选目标的 `theme`
+
+Front Matter 由各功能读取，仅用于文章支持的字段，例如 `search` 和 `canonical`。
 
 ### 生命周期与配置可见性
 
-`scripts/index.js` 是 Hexo 构建期脚本的唯一入口；各目录仍按职责拆分。主题在 `ready` 阶段先读取主题默认配置与根目录 `_config.hexo-theme-doratiger.yml`，将合并结果保存到 `hexo.doratiger.config`。这样，依赖主题变量的构建期逻辑不必等待模板渲染。
+`scripts/index.js` 注册各功能模块。`ready` 阶段的 `themeConfig.js` 按上述顺序合并配置，存入 `hexo.doratiger.config`，供命令和生成前的脚本读取。
 
-在 `generateBefore` 阶段，主题会再次合并已由 Hexo 处理完的历史 `source/_data/doratiger_config.yml`，再将结果发布到 `theme.config`，并在此后注册 injector。模板、生成器和资源注入器因此消费同一份最终配置；历史配置兼容逻辑不能仅依赖 Hexo 的自动主题配置合并替代。
+`generateBefore` 再次读取配置，将结果发布到 `hexo.theme.config`，随后注册资源注入器。模板和注入器由此读取同一份配置。
 
 ### 正文图片 CDN 生命周期
 
@@ -457,12 +431,9 @@ theme.cdn_image.*       → 正文图片 CDN 配置
 
 ---
 
-## 9. 已知问题
+## 9. 第三方组件兼容
 
-- 视觉系统重构前，`Canvas` 星空没有统一的性能降级、可见性暂停或减少动效处理。
-- 视觉系统重构前，页面依赖固定视口高度和内部滚动；窄屏与短高度窗口的处理未区分。
-- 主题保留了部分第三方生成结构和历史 ID/class 选择器以维持兼容，不能只根据命名一致性做机械重构。
-- 主题缺少覆盖全部配置组合的自动化浏览器测试；涉及响应式、搜索、加密、评论或本地/CDN 资源切换时仍需人工页面验证。
+Hexo 和评论库生成的 DOM 由上游维护。调整样式时保留其 ID 和类名，组件的适配样式放在主题内。
 
 ---
 
@@ -520,6 +491,8 @@ npm run clean
 npm run build
 ```
 
+多目标测试会复制站点文件。将 `TMPDIR` 指向磁盘缓存目录（如 `~/.cache/hexo-theme-doratiger`），串行运行并在结束后清理测试副本。`tests/multi-pages.test.cjs` 使用本地裸仓库检查 Pages 文件、域名冲突与重复推送。
+
 按变更范围检查：
 
 | 变更 | 最低验证范围 |
@@ -527,6 +500,8 @@ npm run build
 | Pug / Stylus | 首页、文章页、对应列表页，桌面与窄屏 |
 | 浏览器端 JS | 首次加载、重复交互、缺少可选 DOM 节点时无异常 |
 | Generator / Filter | 全量清理构建，检查生成路径和文章渲染结果 |
+| Canonical / sitemap | `tests/canonical.test.cjs` 检查普通站点及多目标的规范地址、分页和子路径、JSON-LD 与 robots 引用 |
+| Git 诊断 | `tests/multi-debug-cli.test.cjs` 通过本地 Git hook 拒绝推送，检查默认输出及 `--debug` 诊断中的脱敏字段 |
 | 搜索 | 本地搜索或 Algolia 对应模式、空结果、长标题和窄屏 |
 | 加密 / 外链重定向 | 正确密码、错误密码、站内链接、外链和特殊协议 |
 | 正文图片 CDN | `hexo cdn check`、重复 `hexo cdn sync` 不重复上传、全量构建后的 CDN URL 与本地回退；涉及远端对象时再验证实际 HTTP 响应 |

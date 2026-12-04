@@ -42,13 +42,13 @@ hexo.extend.console.register(
             { name: '--all', description: 'Use every configured DoraTiger multi target; mutually exclusive with --target' },
             {
                 name: "-c, --clean",
-                description: "weather to clean the index",
+                description: "Clear the index before uploading (default true). Pass --clean false to keep existing records.",
                 default: true,
             },
             {
                 name: "-d, --dry-run",
-                description: "simulate the indexing process",
-                default: true,
+                description: "Print the records without writing to Algolia (default false)",
+                default: false,
             },
         ],
     },
@@ -69,7 +69,7 @@ hexo.extend.console.register(
             },
             {
                 name: "-l, --legacy",
-                description: "also generate legacy source/_data/doratiger_config.yml",
+                description: "Also write the alternate config location (source/_data/doratiger_config.yml on Hexo 5+)",
                 default: false,
             },
         ],

@@ -1,18 +1,12 @@
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
-
 module.exports = function (locals) {
     const theme_config = this.theme.config;
 
     if (theme_config.about.enable !== false) {
-        let aboutPage = null;
-        locals.pages.forEach((page) => {
-            if (page.type === "about") {
-                aboutPage = page;
-            }
-        });
+        const pages = locals.pages.toArray();
+        const aboutPage = pages.find(page => page.type === "about")
+            || pages.find(page => page.path === "about/index.html" || page.path === "about/");
         return {
             path: "about/index.html",
             data: aboutPage,

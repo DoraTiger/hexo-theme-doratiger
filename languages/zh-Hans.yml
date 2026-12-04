@@ -81,6 +81,8 @@ footer:
     site_uv: "本站总访客数 {} 人"
     site_pv: "本站总访问量 {} 次"
     page_pv: "本文总访问量 {} 次"
+    page_uv: "本文访客数 {} 人"
+    local: "本浏览器"
 
 post:
   menu: "文章"
@@ -130,8 +132,8 @@ search:
   algolia:
     placeholder: "搜索文章"
     empty: "找不到您查询的内容"
-    hit_empty: "找不到您查询的内容"
-    hit_stats: "找到 ${hits} 条结果，用时 ${time} 毫秒"
+    hits_empty: "没有找到与“${query}”匹配的结果"
+    hits_stats: "找到 ${hits} 条结果，用时 ${time} 毫秒"
   local:
     title: "本地搜索"
     placeholder: "搜索文章"
@@ -139,8 +141,8 @@ search:
     loading: "搜索索引加载中..."
     error: "搜索索引加载失败"
     untitled: "（无标题）"
-    hit_empty: "找不到您查询的内容"
-    hit_stats: "找到 ${hits} 条结果，用时 ${time} 毫秒"
+    hits_empty: "没有找到与“${query}”匹配的结果"
+    hits_stats: "找到 ${hits} 条结果，用时 ${time} 毫秒"
 
 terms:
   menu: "服务条款"
@@ -156,12 +158,13 @@ terms:
   intellectual_property:
     title: "3. 知识产权"
     before_license: "本站原创内容采用"
-    after_license: "进行许可。您可以自由地共享和演绎本作品，但须遵守署名、非商业性使用和相同方式共享的条件。"
+    after_license: "许可。"
   disclaimer:
     title: "4. 免责声明"
     description: "本站内容仅供参考，不构成任何形式的保证。使用本站内容产生的任何后果由用户自行承担。"
   privacy:
     title: "5. 隐私保护"
+    summary: "本站重视访客隐私。"
     before_link: "本站重视用户隐私，详细信息请参阅"
     after_link: "。"
   contact:

@@ -2,8 +2,6 @@
 
 # Hexo Theme DoraTiger
 
-A Hexo theme for technical blogs: a starry night by default, with daylight and system-following appearances designed for comfortable long-form reading.
-
 ## Quick Start
 
 #### 1. Set Up Hexo
@@ -27,10 +25,10 @@ git submodule update --init --recursive
 
 #### 3. Install Renderer
 
-The theme uses `pug` templates. Install the renderer:
+Install the renderers for Pug templates and Stylus stylesheets in your Hexo site root.
 
 ```bash
-npm i hexo-renderer-pug
+npm install hexo-renderer-pug hexo-renderer-stylus
 ```
 
 #### 4. Configure Theme
@@ -48,7 +46,7 @@ Run theme initialization to generate config automatically:
 hexo themeinit
 ```
 
-By default, it generates `_config.hexo-theme-doratiger.yml` in your site root.
+With Hexo 5 or later, this generates `_config.hexo-theme-doratiger.yml` in your site root.
 
 If you also need legacy-compatible config (`source/_data/doratiger_config.yml`), run:
 
@@ -62,11 +60,12 @@ hexo themeinit --legacy
 hexo new page about
 ```
 
-Edit `/source/about/index.md`:
+Open `source/about/index.md` in your site and add the page type and layout to its front matter.
 
 ```markdown
 ---
 title: about
+type: about
 layout: about
 ---
 
@@ -74,6 +73,8 @@ Your about page content.
 ```
 
 ## Update Theme
+
+If your Algolia index still uses the old record IDs, run `hexo algolia` once after upgrading to replace the old records.
 
 ```bash
 cd themes/hexo-theme-doratiger
@@ -88,7 +89,7 @@ git submodule update --remote
 
 ## Configuration
 
-See [Configuration Guide](./docs/CONFIG.md).
+Follow the settings in template order in the [English configuration guide](./docs/CONFIG_en.md) or the [Chinese edition](./docs/CONFIG.md).
 
 ## Features Ready in the Theme
 
@@ -96,36 +97,24 @@ The theme gathers everyday blog features—search, sitemaps, post encryption, an
 
 | Feature | How the theme provides it | Default | Extra setup when needed |
 | --- | --- | --- | --- |
-| Algolia search | `hexo algolia` index-management command and browser search UI | Off | Install `algoliasearch` when running the index-management command |
+| Algolia search | `hexo algolia` index-management command and browser search UI | Off | Install `algoliasearch` in the site root to manage or preview the index |
 | Local search | `doratiger_local_search` generator and browser search | Off | None |
 | Sitemap | `doratiger_sitemap` generator for XML and TXT | On | None |
 | Canonical | Self-reference by default; preferred site and per-page overrides, coordinated with sitemap/robots | On | None |
 | Post encryption | Build-time AES-256-GCM + PBKDF2 filter | Off | None |
-| Post image CDN | `hexo cdn sync/check/prune` and build-time URL rewrite | Off | None (Qiniu is called through its HTTP API) |
-| Multi-target builds, previews and publishing | `hexo multi-generate/multi-server/multi-push/multi-deploy`, one shared target profile | Off | `hexo-server` for previews; system Git and repository access for publishing |
-| Markdown editions | `hexo generate` publishes public posts as `.md` files with a directory at `llms.txt` | Off | None |
+| Post image CDN | `hexo cdn sync/check/prune` and build-time URL rewrite | Off | A Qiniu bucket, CDN domain and access credentials |
+| Multi-target builds, previews and publishing | `hexo multi-generate/multi-server/multi-push/multi-deploy`, one shared target profile | Off | `hexo-server` for previews, Git for target builds and publishing, write access to publish |
+| Markdown editions | `hexo generate` publishes public posts as `.md` files and lists their links in `llms.txt` | Off | None |
 
-Canonical works independently of multi. Leave `canonical.base_url` empty in the shared theme configuration for self-reference, or set a preferred site to map corresponding pages. Front Matter `canonical` accepts an absolute URL or `false`. Article JSON-LD follows the canonical URL; visitor links stay on the current site. Sitemaps list only self-canonical pages and are omitted when empty; robots declarations match the planned XML/TXT files. Clean old sitemap artifacts when rebuilding and deploying, and avoid duplicate canonical plugins. See the [configuration guide](docs/CONFIG.md).
+If several domains publish the same content, set `canonical.base_url` to the site you want search engines to index. Leave it empty to use each page’s address on the current site. To set a canonical URL for one post, add `canonical` to its front matter.
 
-Configure `multi_deploy` in the main theme configuration, `_config.hexo-theme-doratiger.yml` at the Hexo root, to manage targets, child configuration paths and all `publish` parameters. Child files contain only `site` and `theme` overrides for differences such as domains and comments; omitted fields inherit the shared configuration. Do not put `multi_deploy` or publishing parameters in child files.
+Configure `multi_deploy` and each target’s publishing settings in `_config.hexo-theme-doratiger.yml` in your Hexo site root. Target files inherit the shared configuration. Use their `site` and `theme` sections for differences such as the domain or comment system. Use Hexo’s `skip_render` to publish standalone pages from `source` as written. [Standalone pages and static files](./docs/CONFIG_en.md#standalone-pages-and-static-files)
 
-Git publishing supports per-target commit messages, author identity and HTTPS token environment references. Pushes are non-forced by default; `multi-push --force` explicitly permits branch takeover and may overwrite remote commits. See the configuration guide for safety details.
+Run `hexo multi-server <target> --port 4003` to preview a target locally. Add `--static` to serve its latest build. Git uses a normal push by default. Running `hexo multi-push <target> --force` can overwrite remote commits. For GitHub Pages, set `publish.pages.enable` to generate `.nojekyll` and use `publish.pages.cname` for a custom domain.
 
-For GitHub Pages, explicitly enable `publish.pages.enable` per target to generate `.nojekyll` in the artifact. Optional `publish.pages.cname` generates the domain file. Conflicting source files are rejected; shared content and remote Pages settings are not modified. Commands retain the `multi-*` names.
+`hexo multi-history <target>` shows local publishing records for that target. Run `hexo multi-clean <target>` to see which builds and records would be removed. Add `--apply --yes` to delete them. If a Git publication fails, add `--debug` to see which step failed.
 
-Use `hexo algolia --target github --dry-run` to inspect a target index; remove `--dry-run` to update the remote index. The command builds fresh isolated post data instead of using the shared database. A conflicting `ALGOLIA_INDEX_NAME` and explicit target index is rejected. Sitemaps, local search and frontend configuration already follow target builds without extra commands.
-
-Use `hexo algolia --all --dry-run` to inspect all configured targets, or omit `--dry-run` to update their indexes sequentially. `--all` and `--target` are mutually exclusive; errors stop processing without rolling back earlier updates. With neither option, the shared configuration is used.
-
-`multi-history` reads automatically saved local publication records. `multi-clean` retains recent builds and records per target, previews by default, and requires `--apply --yes` to delete runtime data. Neither command monitors the live website.
-
-For Git publication failures, add `--debug` to show allowlisted operation names, exit codes, elapsed times and error categories. Raw Git diagnostics, credentials and security-rule bypass links are never printed by this diagnostic output.
-
-Branch validation in `multi-generate` and Git publishing require system Git. If unavailable, `MULTI_GIT_MISSING` asks you to install Git and verify `git --version`. Ordinary builds, multi previews, history queries and cleanup do not require Git.
-
-Multi-target builds also include standalone pages and static files from `source`. Use Hexo's `skip_render` to publish tools without rendering them; no extra theme switch is needed. Put these rules in the shared site configuration or the target's `site` section. See [standalone pages and static files](./docs/CONFIG.md#独立页面与静态文件).
-
-`hexo multi-server <target> --port 4003` previews in a private temporary directory. Source or configuration changes restart Hexo; refresh the browser to see updates. Add `--static` to serve only the latest verified artifact without rebuilding or pushing. The default bind address is loopback.
+Run `hexo algolia --target github --dry-run` to preview index entries for a target named `github`, or `hexo algolia --all --dry-run` to preview all targets. Omit `--dry-run` to update the corresponding remote indexes.
 
 Install the SDK in your **Hexo site root** only when managing an Algolia index with `hexo algolia`:
 
@@ -133,11 +122,9 @@ Install the SDK in your **Hexo site root** only when managing an Algolia index w
 npm install algoliasearch
 ```
 
-The remaining features are ready with the theme. See the [Configuration Guide](./docs/CONFIG.md) for settings, commands, and when each feature is useful.
+The remaining features are ready with the theme. See the [Configuration Guide](./docs/CONFIG_en.md) for settings, commands, and when each feature is useful.
 
 ## Changelog
-
-Algolia object IDs now use a stable hash of each post's source-relative path. Rebuild the index once after upgrading to remove legacy IDs. Repeated `--clean false` updates then retain record identity across fresh databases; moving or deleting source files still requires a full rebuild.
 
 See [Changelog](./docs/CHANGELOG.md).
 

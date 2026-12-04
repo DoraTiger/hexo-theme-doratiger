@@ -4,18 +4,15 @@ const pagination = require("hexo-pagination");
 
 module.exports = function (locals) {
     const config = this.config;
-    const posts = locals.posts.sort(config.index_generator.order_by);
-    const stickyPosts = posts.data.sort((a, b) => (b.sticky || 0) - (a.sticky || 0));
+    const settings = config.index_generator || {};
+    const posts = locals.posts.sort(settings.order_by || "-date");
+    posts.data.sort((a, b) => (b.sticky || 0) - (a.sticky || 0));
 
-    const paginationDir = config.pagination_dir || "page";
-    const path = config.index_generator.path || "";
-
-    return pagination(path, stickyPosts, {
+    const paginationDir = settings.pagination_dir || config.pagination_dir || "page";
+    return pagination(settings.path || "", posts, {
         format: paginationDir + "/%d/",
-        layout: ["index"],
-        data: {
-            test: 111
-        },
-        perPage: config.index_generator.per_page,
+        layout: settings.layout || ["index", "archive"],
+        data: { __index: true },
+        perPage: settings.per_page ?? config.per_page ?? 10,
     });
 };

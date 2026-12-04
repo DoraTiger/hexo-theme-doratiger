@@ -12,7 +12,7 @@ module.exports = {
             return resource.script ? `<script>${resource.script}</script>` : "";
         }
 
-        const enableCDN = resource.enable_cdn || globalCDN;
+        const enableCDN = resource.enable_cdn ?? globalCDN;
         const paths = enableCDN ? resource.cdn[type] : resource.local[type];
 
         if (isEmptyObject(paths)) {

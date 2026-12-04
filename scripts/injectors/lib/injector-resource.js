@@ -45,16 +45,6 @@ module.exports = (hexo, resourceType = "") => {
         );
     }
 
-    // 单独处理评论资源
-    const comment = theme.comment || {};
-    const comment_enable = comment.enable || false;
-    const comment_type = comment.type || null;
-    if (comment_enable && comment_type) {
-        resources.push(
-            loadResource(resource[comment_type], resourceType, globalCDN, urlFor)
-        );
-    }
-
     // 单独处理代码高亮资源
     const highlight = theme.post.highlight || {};
     const highlight_enable = highlight.enable || false;

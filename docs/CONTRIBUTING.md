@@ -15,11 +15,11 @@
 - 浏览器控制台或 Hexo 构建日志中的相关错误
 - 必要的页面截图；提交前移除令牌、内网地址、用户目录和其他敏感信息
 
-请先确认问题来自主题，而不是文章 Markdown、宿主站点脚本或第三方服务。公开 Issue 中不要粘贴私有仓库地址、API Key、评论系统密钥或部署凭据。
+如果问题只在特定 Markdown 写法、站点脚本或第三方服务下出现，请在复现步骤里注明。公开 Issue 前请移除私有仓库地址、API Key、评论系统密钥和部署凭据。
 
 ## 建议功能
 
-功能建议应说明使用场景、预期行为、替代方案和兼容影响。主题倾向于配置驱动和一体化能力，但不会仅为“可能有用”增加新的长期维护面。
+功能建议应说明使用场景、预期行为、替代方案和兼容影响。
 
 涉及配置、页面结构或公开行为的提案，应同时考虑：
 
@@ -39,7 +39,7 @@
 
 ## 代码规范
 
-项目以仓库现有实现和 `.editorconfig` 为准，不使用与技术栈无关的通用风格指南覆盖现有约定。
+代码风格以仓库现有实现和 `.editorconfig` 为准。
 
 - JavaScript 使用 4 空格缩进；Pug、Stylus、YAML 使用 2 空格缩进。
 - `source/js/` 是浏览器端 ES Modules，使用 `import` / `export`。
@@ -55,7 +55,7 @@
 
 | 变更 | 同步文件 |
 |------|----------|
-| 配置项或默认值 | `_config.yml`、`docs/CONFIG.md` |
+| 配置项或默认值 | `_config.yml`、`docs/CONFIG.md`、`docs/CONFIG_en.md` |
 | 用户可见文本 | `languages/zh-Hans.yml`、`zh-Hant.yml`、`en.yml` |
 | 架构或开发约束 | `docs/DESIGN.md`，必要时更新 `AGENTS.md` |
 | 用户使用方式 | `README.md`、`README_en.md` |
@@ -63,14 +63,14 @@
 
 ## 验证
 
-主题不替宿主项目维护依赖清单，应在一个启用本主题的 Hexo 项目根目录执行：
+在启用了本主题的 Hexo 站点根目录执行全量构建。
 
 ```bash
 npm run clean
 npm run build
 ```
 
-不要使用旧的 `db.json` 或 `public/` 产物代替全量构建。页面验证范围参见[设计文档中的验证矩阵](./DESIGN.md#10-验证矩阵)。
+构建后按[验证矩阵](./DESIGN.md#11-验证矩阵)检查受影响的页面和配置组合。
 
 涉及 `hexo algolia` 时，确认宿主项目已安装 `algoliasearch`；涉及 `hexo cdn` 时，按配置文档分别覆盖 `check`、幂等 `sync` 与受保护的 `prune` 验证。
 

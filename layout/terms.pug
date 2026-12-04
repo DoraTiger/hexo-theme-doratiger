@@ -17,29 +17,35 @@ block content
         p= _p('terms.conduct.description')
 
         h2= _p('terms.intellectual_property.title')
-        - const license = theme.terms.license || (theme.copyright && theme.copyright.license) || "CC BY-NC-SA 4.0"
-        - const link = (theme.copyright && theme.copyright.link) || "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+        - const copyright = theme.post.copyright
+        - const license = theme.terms.license || copyright.license
         p
           span= _p('terms.intellectual_property.before_license') + ' '
-          a(href=link target="_blank")= license
+          if license === copyright.license && copyright.link
+            a(href=copyright.link target="_blank" rel="noopener")= license
+          else
+            = license
           | #{_p('terms.intellectual_property.after_license')}
 
         h2= _p('terms.disclaimer.title')
         p= _p('terms.disclaimer.description')
 
         h2= _p('terms.privacy.title')
-        p
-          | #{_p('terms.privacy.before_link')}
-          a(href=url_for('/privacy/'))= _p('privacy.title')
-          | #{_p('terms.privacy.after_link')}
+        if theme.privacy && theme.privacy.enable
+          p
+            | #{_p('terms.privacy.before_link')}
+            a(href=url_for('/privacy/'))= theme.privacy.title || _p('privacy.title')
+            | #{_p('terms.privacy.after_link')}
+        else
+          p= _p('terms.privacy.summary')
 
         if theme.terms.extra_content
           != theme.terms.extra_content
 
         h2= _p('terms.contact.title')
-        if theme.copyright && theme.copyright.email
+        if copyright.email
           p
             span= _p('terms.contact.with_email') + ' '
-            a(href="mailto:" + theme.copyright.email)= theme.copyright.email
+            a(href="mailto:" + copyright.email)= copyright.email
         else
           p= _p('terms.contact.without_email')

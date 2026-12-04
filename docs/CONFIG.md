@@ -1,10 +1,14 @@
 # Hexo Theme DoraTiger 配置文档
 
-所有配置均在 `_config.hexo-theme-doratiger.yml` 中修改，不要直接改主题源码。
+[简体中文](./CONFIG.md) | [English](./CONFIG_en.md)
+
+主题设置写入博客根目录的 `_config.hexo-theme-doratiger.yml`。下文单独标明了应写入 Hexo 站点配置 `_config.yml` 或单篇文章 Front Matter 的字段。主题默认值见仓库的 [`_config.yml`](../_config.yml)。
+
+同一个字段在多处填写时，依次读取主题默认值、旧版 `source/_data/doratiger_config.yml`、博客根目录的 `_config.hexo-theme-doratiger.yml` 和站点 `_config.yml` 中的 `theme_config`。通过多目标命令指定目标时，该目标文件的 `theme` 最后覆盖公共设置。
 
 ## 配置初始化（themeinit）
 
-1. 原始配置项
+1. 配置示例
 
     ```bash
     hexo themeinit
@@ -13,9 +17,9 @@
 
 2. 配置项说明
 
-    - `hexo themeinit`：初始化主题配置到博客根目录 `_config.hexo-theme-doratiger.yml`。
-    - `--legacy`：额外生成旧版兼容配置 `source/_data/doratiger_config.yml`。
-    - `--force`：目标文件存在时强制覆盖。
+    - Hexo 5 及以上运行 `hexo themeinit`，会把主题默认配置复制到博客根目录的 `_config.hexo-theme-doratiger.yml`。
+    - `--legacy`（`-l`）同时生成 `source/_data/doratiger_config.yml`。Hexo 5 以前的版本默认只生成该兼容文件，添加 `--legacy` 后也生成根目录文件。
+    - 已存在的文件会跳过。`--force`（`-f`）会用主题模板覆盖已有配置。
 
 3. 配置建议
 
@@ -28,7 +32,7 @@
 
 ### 全局配置
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     global:
@@ -39,7 +43,7 @@
 
 2. 配置项说明
 
-    - `hello`：控制台启动提示。
+    - `hello` 控制 Hexo 完成首次生成时打印的终端欢迎信息。
     - `favicon`：浏览器标签页图标路径。
     - `avatar`：默认头像路径。
 
@@ -51,17 +55,17 @@
 
 ### 侧边栏
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     sidebar:
       info:
         enable: true
-        user: ""
-        avatar: ""
-        avatar_day: ""
-        avatar_night: ""
-        description: ""
+        user:
+        avatar:
+        avatar_day:
+        avatar_night:
+        description:
       social:
         enable: true
         item:
@@ -78,29 +82,29 @@
 
 2. 配置项说明
 
-    - `info`：站点信息区，留空时回退到 Hexo 全局信息。
-    - `social.item`：社交链接列表。
-    - `toc`：文章目录开关、编号、层级深度与前导符号。
-    - `friendlink`：友链模块与链接列表。
+    - `info.enable` 控制头像、作者名、简介和文章数量。省略或保留 YAML 空值时，`info.user` 和 `info.description` 分别取 Hexo 的 `author` 和 `description`，`info.avatar` 取 `global.avatar`。`avatar_day` 和 `avatar_night` 可分别覆盖日间和夜间头像，未指定的一侧沿用通用头像。
+    - `social.enable` 和 `friendlink.enable` 分别控制社交链接和友链，独立于 `info.enable`。
+    - `toc.enable` 控制文章目录，`toc.number` 控制编号，`toc.depth` 控制最深的标题层级。文章可用 `toc_depth` 单独指定深度，或用 `toc_number: true` 开启编号。
+    - `social.item` 和 `friendlink.item` 都是链接列表，每项填写显示文字 `text` 和目的地址 `url`。
 
 3. 配置建议
 
-    - `toc.depth` 建议 `2-3`，过深会影响移动端阅读。
+    - `toc.depth` 建议 `2-3`，便于在桌面侧栏浏览目录。
     - 社交链接保持 `3-6` 个更利于视觉平衡。
 
 ---
 
 ### 导航栏
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     header:
       menu:
-        - { key: "home", url: "/" }
-        - { key: "archives", url: "/archives" }
-        - { key: "categories", url: "/categories" }
-        - { key: "tags", url: "/tags" }
+        - { key: "home" }
+        - { key: "archives" }
+        - { key: "categories" }
+        - { key: "tags" }
         - { key: "about", url: "/about" }
       time:
         enable: true
@@ -108,9 +112,9 @@
 
 2. 配置项说明
 
-    - `menu`：导航菜单配置。
-    - `menu[].key`：对应 `languages/*.yml` 的翻译键。
-    - `menu[].url`：导航目标链接。
+    - `menu` 按列表顺序展示导航项。
+    - `menu[].key` 读取 `languages/*.yml` 中的 `<key>.menu` 翻译。
+    - `menu[].url`：导航目标。首页、归档、分类和标签可以省略此项，自动使用 Hexo 配置的目录；其他菜单项需要填写链接。
     - `time.enable`：右上角时间显示开关。
 
 3. 配置建议
@@ -122,7 +126,7 @@
 
 ### 页脚
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     footer:
@@ -137,7 +141,7 @@
         mps:
           enable: false
           text: "豫公网安备 xxxxxxxxxx 号"
-          link: "https://www.beian.gov.cn/..."
+          link: "https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=xxxxxxx"
           icon: "/images/police_beian.png"
       community_records:
         enable: false
@@ -150,22 +154,20 @@
 
 2. 配置项说明
 
-    - `since`：站点起始年份展示。
-    - `beian.miit`：工信部备案信息。
-    - `beian.mps`：公安备案信息与图标。
-    - `community_records`：可选的社区或娱乐性质记录，不替代法定备案。`items` 按配置顺序输出；每项包含 `name`、`text`、`url`，并可选 `icon`。宽度不足时，社区记录按配置顺序优先折叠，法定备案最后保留。
+    - `since.enable` 显示起始年份 `since.year`、当前年份和作者。
+    - `beian.miit` 控制工信部备案。设置 `enable: true`、备案号 `text` 和查询链接 `link` 后显示。
+    - `beian.mps` 使用同样的 `enable`、`text` 和 `link`，另可设置图标 `icon`。两个法定备案的 `text` 默认为空，社区记录的 `items` 默认为空列表。上例给出了填写方式。
+    - `community_records`：可选的社区或娱乐性质记录，不替代法定备案。`items` 按配置顺序输出；每项包含 `name`、`text`、`url`，并可选 `icon`。空间收窄时，靠后的社区记录先隐藏，法定备案优先保留。
 
 3. 配置建议
 
-    - 图标建议放入主题 `source/images/`（例如 `/images/community-records/moe-icp.png`），填写逻辑站内路径。主题会通过 Hexo `url_for` 解析，因此部署到子路径时无需改写为 `/blog/images/...`。
-    - 也可填写完整的 HTTPS 图标 URL；主题会保留绝对地址，不会错误地拼接站点 `root`。本地缓存仍是默认建议，可避免第三方图标的可用性或防盗链影响页脚。
-    - 所有备案图标共用统一组件，固定显示为 `16×16px`，并使用 `object-fit: contain` 保持图形比例。
+    - `icon` 可填写站内路径或完整的 HTTPS 地址。把图标放在博客的 `source/images/` 下，例如 `/images/community-records/moe-icp.png`。站点部署在子目录时，Hexo 会为站内路径加上 `root`。备案图标按比例显示在 `1rem` 的方框内。
 
 ---
 
 ### 首页
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     home:
@@ -182,19 +184,19 @@
 
 2. 配置项说明
 
-    - `auto_excerpt.enable`：启用自动摘要。
-    - `auto_excerpt.length`：摘要最大字数。
-    - `post_meta`：首页文章元信息显示项。
+    - 首页优先显示文章已有的摘要（例如 `<!-- more -->` 前的内容）。没有摘要时，`auto_excerpt.enable` 开启后从正文取纯文本，关闭后显示完整正文。
+    - `auto_excerpt.length` 只限制自动截取的字符数，默认 200。
+    - `post_meta.date`、`update`、`categories`、`tags` 和 `excerpt` 分别控制发布日期、更新日期、分类、标签和摘要。关闭 `home.post_meta.excerpt` 会隐藏预览正文。
 
 3. 配置建议
 
-    - 推荐配合文章中的 `<!-- more -->` 精确控制摘要截断。
+    - 在 Hexo 站点配置的 `index_generator` 中设置 `path`、`per_page`、`order_by`、`pagination_dir` 或 `layout`，分别调整首页路径、每页文章数、排序、分页路径或布局。置顶文章始终排在前面。
 
 ---
 
 ### 文章页
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     post:
@@ -218,19 +220,19 @@
 
 2. 配置项说明
 
-    - `post_meta`：文章页元信息显示项。
-    - `highlight`：代码高亮与复制功能。
-    - `copyright`：版权声明内容。
+    - `post_meta.date`、`update`、`categories` 和 `tags` 控制文章标题下方的发布日期、更新日期、分类和标签。配置模板保留了 `post.post_meta.excerpt`，当前详情页模板直接展示正文，没有独立摘要区。
+    - `highlight.enable` 开启代码高亮及代码块工具栏。`type` 默认选用 `highlight.js`，`line_number` 和 `copy` 分别控制主题生成的行号和复制按钮。
+    - `copyright.enable` 控制许可证声明，`license` 和 `link` 指定名称与地址。文章页仍展示作者和原文链接。
 
 3. 配置建议
 
-    - `copyright.email` 留空时，建议在 Hexo 全局配置里设置 `email`。
+    - 作者名优先取文章 Front Matter 的 `author`，再取 Hexo 的 `author`。作者邮箱优先取文章的 `email`，再取 `post.copyright.email`。
 
 ---
 
 #### 代码复制（post.highlight.copy）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     post:
@@ -269,19 +271,17 @@ ai:
   usage:
     - 资料整理
     - 文字润色
-  note: 技术操作与测试结果由作者实际验证。
+  note: 工具协助整理了文末的参考资料。
 ```
 
-- `tools`：工具列表，每项仅 `name` 必填；`provider`、`model` 可省略，不由主题自动识别。
-- `usage`：可选的参与环节列表；`note`：可选补充说明。示例中的核验承诺应按实际情况填写，不会自动补充。
-- 顶部元数据提供声明锚点；单工具显示名称，多工具显示数量。文末在作者、原文链接与版权信息之后用一条普通信息行汇总工具与用途，可选补充说明使用次级文字，不增加独立标题或分隔线。
-- 首页预览不显示；关闭版权许可说明不影响 AI 声明。缺失 `ai`、`ai: false`、空工具列表或无有效名称均不显示，也不代表“纯人工创作”。
-- 界面标签支持简体中文、繁体中文、英文；工具、厂商、模型、用途和说明是作者原文，不做自动翻译，按纯文本转义输出。
+- `tools` 列出使用的工具，每项必填 `name`，可选 `provider` 和 `model`。`usage` 列出参与环节，`note` 可补充具体用途。
+- 文章顶部的链接显示工具名称，多于一个时显示数量。点击可跳到文末，在作者、原文链接和版权信息下查看完整声明。关闭版权许可说明后，声明仍会显示。
+- 首页预览省略声明。单篇文章可省略 `ai` 或设置 `ai: false`。界面标签跟随站点语言，各字段按作者填写的原文显示。
 - AI 声明属于公开元数据；即使正文加密也会显示，请勿在其中填写保密信息。
 
 #### 阅读时间（post_extend.reading_time）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     post_extend:
@@ -297,13 +297,13 @@ ai:
 
 3. 配置建议
 
-    - 字数按正文纯文本计算，预计时长向上取整且最少 1 分钟。
+    - 计数时去除渲染后正文的 HTML 标签和空白，按剩余字符数除以 `wpm`。英文也按字符计数。预计时长向上取整，最少 1 分钟。
 
 ---
 
 #### 文章二维码（post_extend.qrcode）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     post_extend:
@@ -322,18 +322,18 @@ ai:
 3. 配置建议
 
     - `position` 已废弃，不再生效。
-    - 移动端建议 `size` 设为 `96-140`。
+    - 视口宽度不超过 767px 时隐藏扫码阅读二维码。桌面端的二维码指向文章永久链接。
 
 ---
 
 #### 赞赏功能（post_extend.sponsor）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     post_extend:
       sponsor:
-        enable: true
+        enable: false
         tip: "" # 留空使用当前语言的内置文案
         alipay: "/images/alipay.jpg"
         wechat: "/images/wechat.jpg"
@@ -357,15 +357,15 @@ ai:
 
 ### 归档页
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
-    archive: {}
+    archive:
     ```
 
 2. 配置项说明
 
-    - 当前归档页无额外配置项，按主题默认渲染。
+    - 主题 `archive` 下没有子配置。归档目录和分页分别由 Hexo 站点配置的 `archive_dir` 与归档生成器配置控制。
 
 3. 配置建议
 
@@ -375,7 +375,7 @@ ai:
 
 ### 分类页
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     category:
@@ -384,17 +384,17 @@ ai:
 
 2. 配置项说明
 
-    - `enable`：是否启用分类页。
+    - `category.enable` 控制主题生成的分类总览。总览路径跟随 Hexo 的 `category_dir`，单个分类的归档由 Hexo 的分类生成器管理。
 
 3. 配置建议
 
-    - 不使用分类体系时可关闭，简化导航结构。
+    - 关闭总览后，按需从 `header.menu` 移除对应导航项。
 
 ---
 
 ### 标签页
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     tag:
@@ -403,17 +403,17 @@ ai:
 
 2. 配置项说明
 
-    - `enable`：是否启用标签页。
+    - `tag.enable` 控制主题生成的标签总览。总览路径跟随 Hexo 的 `tag_dir`，单个标签的归档由 Hexo 的标签生成器管理。
 
 3. 配置建议
 
-    - 标签过多时建议统一命名规范，避免同义标签碎片化。
+    - 关闭总览后，按需从 `header.menu` 移除对应导航项。多个标签共用同一种拼写，便于读者查找。
 
 ---
 
 ### 关于页
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     about:
@@ -422,17 +422,17 @@ ai:
 
 2. 配置项说明
 
-    - `enable`：是否启用关于页。
+    - `about.enable` 控制主题的 `about/` 生成器。Hexo 自己仍会渲染已有的源页面。
 
 3. 配置建议
 
-    - 首次使用请先执行 `hexo new page about` 创建页面。
+    - 运行 `hexo new page about` 创建 `source/about/index.md`。主题优先取 Front Matter 标有 `type: about` 的页面，否则读取常规的 `about/index.md`。可指定 `layout: about`，并用 `comments: false` 关闭该页的评论。
 
 ---
 
 ### 服务条款页（terms）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     terms:
@@ -445,20 +445,19 @@ ai:
 2. 配置项说明
 
     - `enable`：是否启用服务条款页。
-    - `title`：页面标题；留空时使用当前语言的内置标题与正文。
-    - `license`：知识产权声明；留空时当前条款页显示默认的 `CC BY-NC-SA 4.0`。
+    - `title` 可覆盖本页标题，留空时使用当前语言的内置标题。正文使用当前语言。
+    - `license`：留空时使用 `post.copyright.license` 和 `post.copyright.link`。如果单独填写另一种许可证，条款页显示该名称。
     - `extra_content`：额外条款内容，支持 HTML。
 
 3. 配置建议
 
-    - 面向公开访问站点建议开启，减少合规歧义。
-    - 如需与文章版权声明保持一致，请显式填写 `terms.license`；不要依赖隐式继承。
+    - 联系邮箱沿用 `post.copyright.email`。启用隐私政策页时，条款页会附上链接。
 
 ---
 
 ### 隐私政策页（privacy）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     privacy:
@@ -470,7 +469,7 @@ ai:
 2. 配置项说明
 
     - `enable`：是否启用隐私政策页。
-    - `title`：页面标题；留空时使用当前语言的内置标题与正文。
+    - `title` 可覆盖本页标题，留空时使用当前语言的内置标题。正文使用当前语言。
     - `extra_content`：额外内容，支持 HTML。
 
 3. 配置建议
@@ -481,7 +480,7 @@ ai:
 
 ### 外链重定向页（redirect）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     redirect:
@@ -505,13 +504,13 @@ ai:
 
     - 若使用 `exclude`，建议将常用外部白名单域名放入 `exclude`（如代码托管、文档站）。
     - 若使用 `include`，请显式填写需要跳转确认的目标域名列表；留空时不会触发重定向。
-    - 站内链接默认不重定向，无需额外加入名单。
+    - 构建产物保留外链原始地址。浏览器在点击正文或首页摘要中匹配的 HTTP(S) 链接时打开确认页；站内链接直接打开。
 
 ---
 
 ### 404 页面（page404）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     page404:
@@ -522,7 +521,7 @@ ai:
 2. 配置项说明
 
     - `enable`：是否生成 404 页面。
-    - `redirect_delay`：自动跳转延迟（毫秒）。
+    - `redirect_delay` 控制倒计时回到首页的延迟（毫秒），默认 5000。
 
 3. 配置建议
 
@@ -541,7 +540,7 @@ ai:
 
 ### 样式
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     style:
@@ -560,20 +559,20 @@ ai:
     - `appearance`：初始外观策略。`night` 为默认星空，`day` 为日照配色，`system` 跟随浏览器的系统配色偏好；页头月/日按钮可在浏览器本地覆盖此初始选择，不会改写主题配置。
     - `accent`、`accent_secondary`：主强调色与次强调色，分别用于主操作/当前状态和链接/辅助定位。日间会基于配置色自动加深，避免浅色背景上的对比度不足；自定义配色仍需检查昼夜两种效果。
     - `typography.font_size`：基础字号。
-    - `layout.content_width`：正文最大阅读宽度。
-    - `layout.sidebar_width`：桌面侧栏宽度；低于 1280px 时不提供侧栏，顶部导航改用全屏菜单。
+    - `layout.content_width` 是首页和文章内容区的基础宽度上限。桌面布局还会为日月背景留出空间，视口达到 1600px 和 2560px 时使用相应的宽屏宽度。
+    - `layout.sidebar_width` 控制桌面侧栏宽度。视口低于 1280px 时隐藏侧栏。顶部导航单独判断，在视口不超过 767px 时切换为全屏菜单。
 
 3. 配置建议
 
     - `font_size` 常用区间为 `14px-18px`。
-    - 长文站点建议保持 `content_width` 在 `42rem-50rem`，优先保证可读性而非单行塞入更多文字。
-    - 不再提供按按钮、卡片、代码块逐项拆分的颜色配置；这些组件使用主题内部语义令牌，以保持昼夜两套外观的一致性。
+    - 长文站点可从 `42rem` 到 `50rem` 之间选取基础内容宽度。
+    - 按钮、卡片和代码块共用主题配色。
 
 ---
 
 ### 资源管理
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     resource:
@@ -586,32 +585,41 @@ ai:
 
 3. 配置建议
 
-    - 资源级开关优先级高于全局开关。
-    - 支持资源：`highlight.js`、`busuanzi`、`twikoo`、`valine`、`algolia`、`font_awesome`、`mathjax`。
+    - 功能资源按功能是否开启及所选类型加载。搜索使用 `resource.algolia`，统计使用 `resource.busuanzi`，评论使用 `resource.gitment`、`resource.valine` 或 `resource.twikoo`。评论资源仅在实际挂载评论的页面加载。
+    - 高亮默认使用 `resource.highlight.js`（`highlight.js` 是一个包含点号的键）。模板还保留 `prism.js` 的路径，但未列为受支持的替代方案。旧配置 `resource.hbe` 不参与主题自建的文章加密。
+    - 每项的 `enable_cdn` 留空时继承全局配置，`true` 选择 `cdn`，`false` 选择 `local`。`busuanzi` 默认选用 CDN，模板只提供其在线脚本。
+    - 每项可按需填写 `local.css`、`local.js`、`cdn.css`、`cdn.js` 路径列表。本地路径经过 `url_for` 解析，CDN 使用所填地址。`script` 可选，用于随资源输出内联初始化代码。使用博客自己的覆盖配置调整路径和版本。完整默认资源表见 [主题配置模板](../_config.yml)。
+
+| `resource` 下的资源名 | 默认模板中的资源字段 |
+| --- | --- |
+| `busuanzi` | `cdn.js` |
+| `highlight.js`, `prism.js` | `local.css`, `local.js`, `cdn.css`, `cdn.js`, `script` |
+| `gitment`, `algolia` | `local.css`, `local.js`, `cdn.css`, `cdn.js` |
+| `twikoo`, `valine`, `hbe` | `local.js`, `cdn.js` |
 
 ---
 
 ### 第三方资源
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     thirdparty:
       font_awesome:
         enable_cdn:
         local: { css: ["/lib/font-awesome/@6.7.2/css/all.min.css"] }
-        cdn: { css: ["https://cdnjs.cloudflare.com/..."] }
+        cdn: { css: ["https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"] }
       mathjax:
         enable_cdn:
         local: { js: ["/lib/mathjax/@3.2.2/tex-mml-chtml.js"] }
-        cdn: { js: ["https://www.unpkg.com/..."] }
+        cdn: { js: ["https://www.unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js"] }
     ```
 
 2. 配置项说明
 
-    - `thirdparty.<name>.enable_cdn`：资源级 CDN 开关。
+    - `thirdparty` 中的资源会加载到所有页面，默认包含图标字体 `font_awesome` 和公式排版 `mathjax`。`thirdparty.<name>.enable_cdn` 的继承方式与 `resource` 相同。
     - `local`：本地资源列表。
-    - `cdn`：CDN 资源列表。
+    - `cdn` 给出 CDN 上的 `css` 和 `js` 路径列表。每项也支持 `script` 内联初始化。
 
 3. 配置建议
 
@@ -622,7 +630,7 @@ ai:
 
 ### 多语言
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     # Hexo 根配置 _config.yml
@@ -644,7 +652,7 @@ ai:
 
 ### 文章置顶
 
-1. 原始配置项
+1. 配置示例
 
     ```markdown
     ---
@@ -654,7 +662,7 @@ ai:
 
 2. 配置项说明
 
-    - `sticky`：置顶权重，值越大排序越靠前。
+    - `sticky`：置顶权重，数值越大，文章在首页的位置越靠前。同一权重沿用 Hexo 的首页排序。
 
 3. 配置建议
 
@@ -664,7 +672,7 @@ ai:
 
 ### 文章加密（encrypt）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     encrypt:
@@ -679,23 +687,23 @@ ai:
 
 2. 配置项说明
 
-    - `enable`：启用加密能力。
+    - `enable`：默认关闭。开启后，构建时用 AES-256-GCM 加密正文，读者在浏览器中输入密码解密。
     - `abstract` / `message`：加密提示文案；留空时使用当前语言的内置文案。
     - `wrong_pass_message`：密码错误提示文案；留空时使用当前语言的内置文案。
     - `tags`：按标签批量加密规则。
 
 3. 配置建议
 
-    - 单篇可在 front-matter 中用 `password` 覆盖。
+    - 单篇文章可在 Front Matter 中设置 `password`，优先于标签密码。命中多个标签时取第一条匹配规则。单篇的 `abstract` 和 `message` 也可覆盖主题提示。
     - 加密内容建议在 HTTPS 下使用。
-    - 加密文章默认不参与本地搜索，除非 front-matter 显式 `search: true`。
+    - 设置密码或被标签规则加密的文章默认从本地搜索和 Algolia 中排除。显式填写 `search: true` 时只发布标题、链接等公开元数据。
     - 旧配置中的 `encrypt.theme` 与 `encrypt.wrong_hash_message` 会被保留以兼容历史配置，但当前自建加密流程不会读取它们。
 
 ---
 
 ### 搜索（search）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     search:
@@ -705,8 +713,8 @@ ai:
 
 2. 配置项说明
 
-    - `enable`：是否启用搜索功能。
-    - `type`：搜索类型（Algolia 或本地搜索）。
+    - `enable`：默认关闭。启用后顶栏出现搜索入口。
+    - `type`：默认使用 `algolia`。选 `local` 时由 Hexo 在构建时生成索引。
 
 3. 配置建议
 
@@ -717,15 +725,15 @@ ai:
 
 #### Algolia 搜索
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     search:
       algolia:
         app_id: "YOUR_APP_ID"
-        api_key: "YOUR_INDEX_API_KEY"
-        search_key: ""
-        index_name: ""
+        api_key: "" # 索引写入密钥也可由环境变量提供
+        search_key: "YOUR_SEARCH_ONLY_KEY"
+        index_name: "blog"
         fields:
           - title
           - slug
@@ -744,20 +752,21 @@ ai:
 
 2. 配置项说明
 
-    - `app_id` / `api_key` / `search_key` / `index_name`：Algolia 基础凭据与索引名。
-    - `fields`：索引字段白名单。
+    - `app_id` 是应用 ID，`index_name` 是索引名。`api_key` 供 CLI 写入索引；`search_key` 是公开给浏览器的只读搜索密钥。前端不会用 `api_key` 补齐空的 `search_key`。
+    - 对应的环境变量为 `ALGOLIA_APP_ID`、`ALGOLIA_INDEX_NAME`、`ALGOLIA_API_KEY` 和 `ALGOLIA_SEARCH_KEY`，均优先于主题配置。工作流密钥可以自定义名称，但需要映射到对应环境变量。
+    - `fields`：普通文章可以写入索引的字段。密码文章即使显式允许搜索，索引也只包含公开元数据。
     - `hit`：前端搜索 UI 文案与分页；`empty`、`placeholder` 留空时使用当前语言的内置文案。
 
 3. 配置建议
 
-    - 先安装 SDK：`npm install algoliasearch`。
-    - 常用命令：`hexo algolia`、`hexo algolia --clean`、`hexo algolia --dry-run`。
+    - 在博客根目录运行 `npm install algoliasearch`，供索引命令和 `--dry-run` 使用。浏览器端需要应用 ID、索引名和只读搜索密钥。
+    - `hexo algolia --dry-run` 从当前源文件读取文章并预览记录。`hexo algolia` 会更新远端索引。默认先清空远端索引再重建。`--clean false` 保留旧记录，文章改名、移走、删除或改为不收录后，应完整重建一次。收录范围遵循 Hexo 的定时发布设置和文章的 `search` 开关。保留 `fields` 中的 `title` 和 `permalink` 可供前端显示可点击的搜索结果。
 
 ---
 
 #### 本地搜索
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     search:
@@ -779,56 +788,86 @@ ai:
 
 2. 配置项说明
 
-    - `hits.per_page`：每页结果数。
-    - `path`：索引文件路径（支持字符串或数组）。
-    - `field`：索引范围（post/page）。
+    - `hits.per_page`：一次搜索最多显示的结果数。本地搜索使用单个结果列表。
+    - `path`：索引文件路径，默认 `search.json`。填写列表时取第一项。
+    - `field`：索引文章（`post`）、源页面（`page`）或两者，结果按网址去重。
     - `field_merge_strategy`：数组策略（`merge` 或 `replace`）。
-    - `content`：是否索引正文全文。
-    - `content_max_length`：正文索引长度上限。
+    - `content`：是否索引正文，默认关闭。即使关闭，普通条目仍有最多 200 个字符的摘要。
+    - `content_max_length`：每个普通条目的正文字符数上限，默认 5000，仅在 `content: true` 时生效。
     - `hit`：前端搜索 UI 文案。
 
 3. 配置建议
 
-    - `field` 同时包含 `post` 和 `page` 不会默认重复，主题会按 URL 去重。
-    - 想“严格按用户配置覆盖数组”时用 `replace`。
-    - front-matter 可用：
+    - 在 Front Matter 中排除单篇文章：
 
     ```markdown
     ---
     search: false
-    password: xxx
-    search: true
     ---
     ```
+
+    要让有密码的文章可以按标题找到，可在该文章的 Front Matter 中单独设置 `search: true`。正文和摘要不会进入索引。
 
 ---
 
 #### Local 搜索合并差异
 
-1. 原始配置项
+`search.local.field_merge_strategy` 默认使用 `merge`。如果博客的主题 YAML 和站点 `theme_config` 同时填写 `field`，Hexo 按下标合并两个列表。要只收录文章，可在高优先级配置中写 `field_merge_strategy: replace` 和 `field: [post]`。在多目标配置中，目标的 `field` 列表会整体替换公共设置。
 
-    | 配置项 | 主题默认配置 | 用户配置行为 | 最终合并结果 | 备注 |
-    |---|---|---|---|---|
-    | `search.local.hits.per_page` | `10` | 标量覆盖 | 以用户值为准 | 常规覆盖 |
-    | `search.local.path` | `['search.json']` | 数组合并 | 可能保留默认尾项 | 生成器兼容 string/array |
-    | `search.local.field` + `merge` | `['post','page']` | 数组合并 | 可能保留默认 `page` | 默认策略 |
-    | `search.local.field` + `replace` | `['post','page']` | 读取用户原始配置 | 以用户数组为准 | 严格覆盖 |
-    | `search.local.content` | `false` | 标量覆盖 | 以用户值为准 | `true` 时生成 content |
-    | `search.local.content_max_length` | `5000` | 标量覆盖 | 以用户值为准 | 仅 `content=true` 生效 |
+---
+
+### 正文图片 CDN（cdn_image）
+
+此功能默认关闭，目前仅支持七牛 Kodo。它上传已发布文章正文引用的本地图片，保留原文件格式；不会修改 Markdown 源文件，也不会扫描 `public/`、页面 front-matter、主题资源或外部 URL。
+
+1. 配置示例
+
+    ```yaml
+    cdn_image:
+      enable: true
+      provider: qiniu
+      public_base_url: https://cdn.example.com
+      key_prefix: images
+      manifest_path: plugins/cdn_image/.hexo-cdn-image-manifest.json
+      fallback:
+        enable: true
+      qiniu:
+        bucket: your-bucket
+        region: z0
+        access_key: ""
+        secret_key: ""
+    ```
 
 2. 配置项说明
 
-    - Hexo deepMerge 对数组按索引合并，不是整数组替换。
+    - `public_base_url` 是图片对外访问的 HTTP(S) 地址。`qiniu.bucket` 填写存储空间名，`qiniu.region` 填写该空间的区域代号。
+    - `key_prefix` 默认为 `images`；本地逻辑路径保持不变，例如正文通过 `/images/a.png` 引用的文件 `source/images/a.png` 会上传为 `images/images/a.png`。
+    - 凭据也可通过 `QINIU_AccessKey` 与 `QINIU_SecretKey` 环境变量提供，也支持大写别名 `QINIU_ACCESS_KEY` 与 `QINIU_SECRET_KEY`。同一密钥先取混合大小写名称，再取大写别名，最后读取配置文件。不要将含凭据的主站配置提交到公开仓库。
+    - 本地回退默认关闭。设置 `cdn_image.fallback.enable: true` 后，主题会为已改写的图片保留本地候选路径，并按需注入一个浏览器端监听器。CDN 图片加载失败时，它只回退一次到随站点发布的本地图片；未启用时不添加此脚本或任何回退属性。
 
-3. 配置建议
+3. 使用命令
 
-    - 追求可预测结果时，`field_merge_strategy` 优先用 `replace`。
+    在 Hexo 根目录执行：
+
+    ```bash
+    hexo cdn sync
+    hexo cdn check
+    hexo cdn prune
+    ```
+
+    填好桶、区域和凭据并开启功能后，运行 `hexo cdn sync` 将文章引用的新增或变更图片上传到七牛。文件摘要和对象键相同的图片会跳过。之后运行 `hexo generate` 时，主题按 manifest 将正文图片地址换为 CDN 地址。
+
+    `manifest_path` 默认为 `plugins/cdn_image/.hexo-cdn-image-manifest.json`。相对路径从 Hexo 根目录解析，也可填写绝对路径。在 CI 中复用上传记录时，下一次构建需要能读到这份文件。宿主仓库自行管理 Git 忽略与提交规则。
+
+    `check` 在本地核对正文资源与 manifest。`prune` 默认列出已无文章引用的受管对象。`hexo cdn prune --apply --yes` 删除清单中的对象。
+
+    关闭 Hexo 的 `future` 时，尚未到发布日期的文章图片不参与同步。清理若因网络或存储服务中断，可以重新执行同一条命令，已经删除的对象会跳过。
 
 ---
 
 ### 统计（statistics）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     statistics:
@@ -838,8 +877,8 @@ ai:
 
 2. 配置项说明
 
-    - `enable`：统计开关。
-    - `type`：统计来源类型。
+    - `enable`：统计默认关闭。
+    - `type`：默认 `counter`；选 `busuanzi` 使用第三方统计服务。
 
 3. 配置建议
 
@@ -849,7 +888,7 @@ ai:
 
 #### busuanzi
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     statistics:
@@ -860,8 +899,8 @@ ai:
 
 2. 配置项说明
 
-    - `pv`：页面访问量。
-    - `uv`：独立访客数。
+    - `pv`：在文章页显示本页访问量，其余页面显示全站访问量。
+    - `uv`：在非文章页面显示全站独立访客数。两个开关默认都开启。
 
 3. 配置建议
 
@@ -871,7 +910,7 @@ ai:
 
 #### counter（自建）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     statistics:
@@ -882,18 +921,18 @@ ai:
 
 2. 配置项说明
 
-    - `api`：计数 API 地址；留空时使用 localStorage。
-    - `uv`：是否统计 UV。
+    - `api`：计数 API 地址。留空或接口不可用时，页脚会标注“本浏览器”。此时 PV 统计当前浏览器的访问次数，UV 只计当前浏览器这一位访客。
+    - `uv`：选择页脚显示的指标。默认 `true` 显示 UV，设为 `false` 显示 PV。文章页还会显示该文章的同一指标。
 
 3. 配置建议
 
-    - API 请求会携带页面路径与访客标识：`GET /count?page=<path>&uid=<visitor-id>`。推荐返回稳定的四个字段：`{ site_pv, site_uv, page_pv, page_uv }`；关闭 `counter.uv` 时页面显示 PV，开启时显示 UV。
+    - API 请求会携带页面路径与访客标识：`GET /count?page=<path>&uid=<visitor-id>`。其中 `/count` 是示例接口地址。服务端可在 JSON 中返回 `site_pv`、`site_uv`、`page_pv` 和 `page_uv`，页面按选定的指标取值。
 
 ---
 
 ### 评论（comment）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     comment:
@@ -903,28 +942,28 @@ ai:
 
 2. 配置项说明
 
-    - `enable`：评论总开关。
-    - `type`：评论平台类型。
+    - `enable`：评论默认关闭。启用后可在文章及关于页显示，页面 Front Matter 中设置 `comments: false` 可单独关闭。
+    - `type`：评论平台，默认 `twikoo`。三种平台只加载当前选中的一种。
 
 3. 配置建议
 
     - 配置填写位置：博客根目录 `_config.hexo-theme-doratiger.yml`。
-    - 平台资源加载受 `thirdparty.gitment / valine / twikoo` 与 `resource.enable_cdn` 共同影响。
-    - 当前实现仅读取配置文件字段，不读取评论相关环境变量。
+    - 有评论区的页面才会加载对应平台。库文件在 `resource.gitment`、`resource.valine` 或 `resource.twikoo` 下配置。单项 `enable_cdn` 为 `false` 时使用本地资源，留空时继承全局设置。
+    - 将评论服务的参数填写在所选平台的配置项下。
 
 ---
 
 #### Gitment（GitHub Issues）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     comment:
       enable: true
       type: "gitment"
       gitment:
-        owner: "你的 GitHub 用户名或组织"
-        repo: "用于存放评论 Issue 的仓库名"
+        owner: "example-user"
+        repo: "blog-comments"
         client_id: "GitHub OAuth App Client ID"
         client_secret: "GitHub OAuth App Client Secret"
     ```
@@ -937,14 +976,13 @@ ai:
 
 3. 配置建议
 
-    - Gitment 前端会使用 OAuth 参数，`client_secret` 存在暴露风险。
-    - 对密钥暴露敏感时，优先 Twikoo 或服务端托管方案。
+    - Gitment 官方客户端要求在浏览器中传入两项 OAuth 参数。启用 Gitment 的评论页会公开 `client_secret`，即使主题配置保存在私有仓库也是如此。[Gitment 官方示例](https://github.com/imsun/gitment#3-render-gitment)
 
 ---
 
 #### Valine（LeanCloud）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     comment:
@@ -953,7 +991,7 @@ ai:
       valine:
         appId: "LeanCloud AppID"
         appKey: "LeanCloud AppKey"
-        placeholder: "欢迎留言"
+        placeholder: "Leave a comment"
     ```
 
 2. 配置项说明
@@ -970,14 +1008,14 @@ ai:
 
 #### Twikoo（自部署 / 云函数）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     comment:
       enable: true
       type: "twikoo"
       twikoo:
-        envId: "你的 Twikoo 环境 ID 或服务地址"
+        envId: "https://comments.example.com"
     ```
 
 2. 配置项说明
@@ -986,13 +1024,13 @@ ai:
 
 3. 配置建议
 
-    - 评论不显示时按顺序检查：`comment.enable` → `comment.type` → `thirdparty` 资源可达性。
+    - 评论不显示时，检查 `comment.enable`、页面的 `comments` 开关、`comment.type` 和 `resource.twikoo` 指定的资源地址。
 
 ---
 
 ### 页面标题与描述
 
-页面描述优先使用 Front Matter 的 `description`，其次从 `excerpt` 或正文提取最多 160 个字符的纯文本，跳过脚本、样式和代码块；没有正文时使用站点描述。隐私页使用对应语言的简介。分页标题附带本地化页码，关于页和隐私页提供本地化标题；canonical 规则保持不变。
+页面描述优先使用 Front Matter 的 `description`。未填写时，条款页和隐私页先用当前语言的简介；其他页面从摘要或正文提取最多 160 个字符，再回退到站点描述或页面标题。行内代码保留，独立代码块、脚本和样式跳过。分类、标签等内置页面使用当前语言的标题，分页标题带页码。
 
 ### 规范网址（canonical）
 
@@ -1006,9 +1044,9 @@ canonical:
 
 - 默认自引用；`base_url` 可指定首选站点及子目录，仅接受 HTTP/HTTPS，不允许凭据、查询参数或片段。`enable: false` 关闭标签与规范地址筛选，sitemap 恢复当前站点地址。
 - 映射替换整个部署前缀，保留页面相对路径，例如镜像 `/overseas/post/` 对应主站 `/blog/post/`，不叠加前缀。两端需保持相同路由，路径不同的文章需显式覆盖。
-- 首页、文章、普通页面、分类、标签、归档和分页各自指向对应页面，不把第二页指向第一页。去掉结尾 `index.html`；普通 `.html` 遵循 `pretty_urls.trailing_html`；中文路径编码，自动地址去掉路由查询参数和片段。
+- 首页、文章、源页面、分类、标签、归档及其分页各自指向对应页面。自动生成的网址会去掉结尾的 `index.html`、查询参数和片段，对中文路径编码，并按 `pretty_urls.trailing_html` 处理其他 `.html` 路由。
 - 404、外链中转页和未发布文章不输出标签。静态文件及 `layout: false` 页面不经过主题 head，不自动注入。
-- Front Matter 支持 `canonical: "https://original.example.com/article/"` 覆盖完整地址，或 `canonical: false` 单独关闭。显式地址保留查询参数、去掉片段；非法地址报 `CANONICAL_CONFIG`，不回显配置值。
+- 在 Front Matter 中用 `canonical: "https://original.example.com/article/"` 指定完整地址，或用 `canonical: false` 关闭该页的标签。显式地址保留查询参数、去掉片段。出现 `CANONICAL_CONFIG` 时，检查地址格式。
 - 文章 JSON-LD 的 `mainEntityOfPage` 跟随 canonical，关闭时使用当前页面地址；`og:url`、导航、搜索、评论、二维码和版权链接保留当前部署域名。
 - 普通构建与 multi 共用逻辑。公共主题配置的首选站点由子配置继承；目标若需自引用，可设置 `theme.canonical.base_url: ""`，不需要修改 multi。
 
@@ -1030,14 +1068,14 @@ robots:
 ```
 
 - `enable`：启用 robots.txt 生成。
-- `disallow`：保留用户配置，不因跨域 canonical 自动禁止镜像抓取。
+- `disallow`：每个列表项生成一条 `Disallow`。默认列表如上，主题按合并后的列表输出，不会因跨域 canonical 自动禁止镜像抓取。
 - `Sitemap` 仅声明本主题计划生成的文件，与 `sitemap.format` 一致；关闭 sitemap 或没有有效条目时不声明，地址跟随当前部署的 `url/root`。
 
 ---
 
 ### Sitemap（sitemap）
 
-1. 原始配置项
+1. 配置示例
 
     ```yaml
     sitemap:
@@ -1057,62 +1095,20 @@ robots:
 
     - `enable`：开启站点地图生成。
     - `format`：输出格式。
-    - `changefreq`：默认更新频率。
-    - `priority`：各类页面优先级。
+    - `changefreq`：文章在 XML 中的更新频率，默认 `weekly`。可选 `always`、`hourly`、`daily`、`weekly`、`monthly`、`yearly` 或 `never`。首页固定为 `daily`，独立页面为 `monthly`，分类、标签和归档入口为 `weekly`。
+    - `priority`：各类页面在 XML 中的优先级，取 0.0 至 1.0。
 
 3. 配置建议
 
     - Front Matter 使用 `sitemap: false` 可排除文章或页面，但不关闭其 canonical。
     - canonical 开启时只列出自引用的规范 URL；同站别名、跨域镜像和 `canonical: false` 页面不列入。没有有效条目时不生成空文件；镜像若有显式自引用的独有页面，仍可生成只含这些页面的 sitemap。
-    - XML/TXT 共用条目列表，遵循 Hexo 子目录和 pretty URL 设置，`priority: 0` 不会被默认值替换。
-
----
-
-### 正文图片 CDN（cdn_image）
-
-此功能默认关闭。它只处理已发布文章正文中引用的本地图片；不会修改 Markdown 源文件，也不会扫描 `public/`、页面 front-matter、主题资源或外部 URL。
-
-1. 原始配置项
-
-    ```yaml
-    cdn_image:
-      enable: true
-      provider: qiniu
-      public_base_url: https://cdn.example.com
-      key_prefix: images
-      manifest_path: plugins/cdn_image/.hexo-cdn-image-manifest.json
-      fallback:
-        enable: true
-      qiniu:
-        bucket: your-bucket
-        region: z0
-        access_key: ""
-        secret_key: ""
-    ```
-
-2. 配置项说明
-
-    - `key_prefix` 默认为 `images`；本地逻辑路径保持不变，例如文章中引用的 `source/images/a.png` 会上传为 `images/images/a.png`。
-    - 凭据也可通过 `QINIU_AccessKey` 与 `QINIU_SecretKey` 环境变量提供，优先级高于配置文件。不要将含凭据的主站配置提交到公开仓库。
-    - 设置 `cdn_image.fallback.enable: true` 后，主题会为已改写的图片保留本地候选路径，并按需注入一个浏览器端监听器。CDN 图片加载失败时，它只回退一次到随站点发布的本地图片；未启用时不添加此脚本或任何回退属性。
-
-3. 使用命令
-
-    在 Hexo 根目录执行：
-
-    ```bash
-    hexo cdn sync
-    hexo cdn check
-    hexo cdn prune
-    ```
-
-    `sync` 仅从已发布文章的原始内容及其 Hexo 资源模型发现图片、上传新增或变更项，并将 manifest 写入 `<Hexo 根目录>/plugins/cdn_image/.hexo-cdn-image-manifest.json`。它需要开启功能并提供完整的七牛 bucket、region 和凭据。之后正常 `hexo generate` 会按 manifest 动态将正文 HTML 改写为 CDN URL。`check` 离线检查 manifest 与正文资源是否一致，不需要访问对象存储。`prune` 默认仅列出 manifest 中已不再引用的对象；实际删除必须明确使用 `hexo cdn prune --apply --yes`，且只会删除当前 manifest 管理的对象。主题不会更改主站的 Git 忽略或提交策略。
+    - XML 和 TXT 列出相同的网址，包括首页、文章、源页面、分类、标签及启用的归档入口。列表的后续分页省略。网址使用 Hexo 的子目录和 pretty URL 设置。
 
 ---
 
 ## 多目标构建、预览与发布（multi_deploy）
 
-默认关闭，需要已安装 Hexo 依赖；本地预览还需宿主安装 `hexo-server`，Git 发布需系统 Git。普通 `hexo generate/server/deploy` 不改变；`multi-*` 命令始终注册，但执行时会检查公共主题配置中的开关。配置应放在 Hexo 根目录的 `_config.hexo-theme-doratiger.yml`：
+在博客根目录的 `_config.hexo-theme-doratiger.yml` 中设置 `multi_deploy.enable: true` 即可使用多目标命令，默认关闭。目标构建和发布需要系统 Git，本地预览需要博客安装 `hexo-server`。
 
 ```yaml
 multi_deploy:
@@ -1139,6 +1135,8 @@ multi_deploy:
 
 主题主配置负责管理整个 multi 功能：`enable`、运行目录、清理策略、环境变量摘要，以及 `targets` 下的目标名称、子配置路径和全部 `publish` 参数（仓库、分支、Pages、提交身份与认证）。这些都写在 Hexo 根目录的 `_config.hexo-theme-doratiger.yml` 中；主题仓库的 `_config.yml` 只是默认配置模板。
 
+`targets` 默认是空对象。启用后至少要配置一个目标，示例中的 `cn` 和 `global` 都需要相应的子配置文件。一条命令同时选择的目标不能发布到同一仓库的同一分支。
+
 每个目标通过 `config` 关联一个子配置文件，子配置只负责个性化覆盖，顶层仅允许 `site` 和 `theme`。不要把 `multi_deploy` 或 `publish` 放进子配置，也不能在子配置的 `theme` 中重新定义 `multi_deploy`。例如 Hexo 根目录的 `doratiger_config.cn.yml`：
 
 ```yaml
@@ -1156,21 +1154,20 @@ theme:
     enable: false
 ```
 
-海外目标按需改域名、关闭备案展示、开启已经配置好的评论组件。未填写的字段继承公共配置，无需复制整份配置；例如只需开启评论时，子配置仅填写 `theme.comment.enable: true` 即可。名称不代表自动地域判断或合规规则。
+子配置继承未填写的字段。例如海外站点沿用公共域名和文章，只开启已配置的评论组件，填写 `theme.comment.enable: true` 即可。
 
 - `config`：一个 YAML 文件路径，相对 Hexo 根目录；只允许 `site`、`theme` 顶层对象。禁止放在 source、主题 source 或多目标运行目录中，避免私有配置被当作静态资源公开。普通构建不扫描目标文件。
-- `site`：覆盖公共 `_config.yml` 的站点字段；不能嵌套 `theme_config`，不能改变主题、部署器、输入/输出目录。主题差异只写在 `theme`。
-- `theme`：通过现有提前合并路径覆盖公共主题配置，优先级最高；对象递归合并，数组替换，`false` 生效。不能修改 `multi_deploy` 自身。
-- 公共 `theme_config` 仍兼容，并高于公共主题 YAML；目标的 `theme` 再覆盖它。目标文件只由当前主题命令加载，不回写原配置、不污染其他主题。
+- `site`：覆盖公共 `_config.yml` 的站点字段。保留字段为 `theme_config`、`theme`、`deploy`、`source_dir`、`public_dir`、`code_dir`、`i18n_dir`，即使值与公共配置相同也不能在这里重复填写。将主题差异写入 `theme`。合并后的站点配置须关闭 `render_drafts`。
+- `theme` 覆盖公共主题配置及站点的 `theme_config`。嵌套对象逐项合并，目标数组整体替换公共数组。`multi_deploy` 始终写在公共主题配置里。
 - 目标名称：使用小写字母开头，可含小写字母、数字、`_`、`-`，最长 48 个字符；`input` 是内部快照保留名称，不可作为目标。
-- `work_dir`：默认 `<Hexo 根目录>/plugins/multi_deploy`，保存输入副本、产物、记录和发布缓存。用户应自行在宿主 Git 忽略该目录；主题不会修改 `.gitignore`。不可与 source、主题、public、scripts、scaffolds、node_modules 或 `.git` 目录重叠，避免运行数据被再次收进构建输入。
+- `work_dir`：默认 `<Hexo 根目录>/plugins/multi_deploy`，保存输入副本、产物、记录和发布缓存。该目录必须位于 Hexo 根目录内，可按需加入宿主仓库的 `.gitignore`。不可与 source、主题、public、scripts、scaffolds、node_modules 或 `.git` 目录重叠，避免运行数据被再次收进构建输入。
 - `fingerprint_env`：影响渲染的环境变量名称列表；仅计入摘要，不保存变量明文。未声明的环境或实时远程数据不保证可复现。
-- `publish`：开发预览目标可省略；构建/发布目标需配置，仅 `type: git`，`repo` 与 `branch` 必填；支持本地绝对路径、SSH、HTTPS，不允许 URL 内嵌凭据。不修改全局 Git 配置。
+- `publish`：仅用于开发预览或目标 Algolia 索引的目标可省略；构建/发布目标需配置，仅 `type: git`，`repo` 与 `branch` 必填；支持本地仓库的绝对路径、SSH、HTTPS，不允许 URL 内嵌凭据。不修改全局 Git 配置。
 - `publish.message`：可选非空单行提交说明，默认 `Publish <目标名>`；内部 `Doratiger-Target` 与 `Doratiger-Artifact` trailer 始终追加，不支持模板表达式。
 - `publish.name` / `publish.email`：可分别配置，覆盖该目标的作者与提交者姓名/邮箱；未提供的字段继承博客仓库 Git 配置或 `GIT_AUTHOR_*`、`GIT_COMMITTER_*` 环境变量。提交身份与认证账号无关。
-- `publish.token`：可选，仅限 HTTPS，必须写成环境变量引用（例如 `"$BLOG_GIT_TOKEN"`），不接受令牌明文。变量须由 shell/CI 注入，命令不自动加载 `.env`。生成和 dry-run 不要求变量存在；实际发布前检查变量非空。令牌轮换无需重建（除非将该变量加入 `fingerprint_env`）。需要支持 `--config-env` 的系统 Git（2.31+）。
+- `publish.token`：可选，仅限 HTTPS，必须写成环境变量引用（例如 `"$BLOG_GIT_TOKEN"`），不接受令牌明文。变量须由 shell/CI 注入，token 值中不得有空格或控制字符。命令不自动加载 `.env`。生成和 dry-run 不要求变量存在；实际发布前检查变量非空。令牌轮换无需重建（除非将该变量加入 `fingerprint_env`）。需要支持 `--config-env` 的系统 Git（2.31+）。
 - `publish.username`：配合 token 的 HTTP Basic 认证用户名，默认 `git`，按托管平台要求填写；例如平台可能要求账户名、`oauth2` 或 `x-access-token`。令牌作为密码。未配置 token 时沿用系统 SSH agent/凭据助手。
-- 令牌仅用于 Git 网络子进程的环境变量，不写入 URL、命令参数、Git 配置、构建记录或产物；令牌模式禁止 HTTP 重定向，避免发送到非预期位置，需填写最终仓库 URL。Git trace 被禁用以防旁路日志落盘。同一用户/root 仍可能读取进程环境，已有第三方构建插件仍属于受信任代码。
+- 使用令牌时填写最终仓库 URL，Git 会拒绝 HTTP 重定向。只在受信任的构建环境中提供令牌，插件和同一账号下的其他进程可能读取环境变量。
 
 ```bash
 hexo multi-generate cn --dry-run
@@ -1180,13 +1177,13 @@ hexo multi-push cn --force
 hexo multi-deploy --all
 ```
 
-必须给一个目标或 `--all`，不能同时指定。`generate` 只构建；`push` 只发布最新合格产物，缺失或过期不会偷偷重建；`deploy` 串联二者，全目标时先构建完全部目标再发布。`--dry-run` 不创建工作目录、不构建、不连接目标。禁止草稿发布；草稿预览继续使用普通 Hexo 命令。
+选择一个目标名或使用 `--all`。`multi-generate` 生成本地产物，`multi-push` 发布目标的最新产物。若产物缺失或过期，先重新构建。`multi-deploy` 依次构建和发布，指定 `--all` 时会先构建全部目标。用 `--dry-run` 预览操作，草稿请用普通 Hexo 命令预览。
 
 发布前校验输入摘要及每个产物文件。文章、主题、目标配置或产物变更后，需要重新生成。重复 push 相同产物不新增提交；重复构建是否产生相同内容取决于插件是否使用时间、随机数或外部服务。
 
 ### GitHub Pages 产物适配
 
-命令保留 `multi-*` 命名。GitHub 仓库不会自动启用 Pages 适配，需要在主题主配置的 `multi_deploy.targets.<目标名>.publish` 中显式配置。下面是该目标下的配置片段，不是子配置文件内容：
+要将目标发布到 GitHub Pages，在主题主配置的 `multi_deploy.targets.<目标名>.publish` 下开启 `pages.enable`。
 
 ```yaml
 publish:
@@ -1202,11 +1199,11 @@ publish:
 
 已有源文件或其他生成器输出的 `CNAME` 与配置一致则复用（忽略首尾空白和大小写），不一致以 `MULTI_PAGES_CONFLICT` 拒绝构建，不覆盖本地源文件。非法配置以 `MULTI_PAGES_CONFIG` 提示，支持简中、繁中及英文。
 
-此适配只在 `multi-generate` / `multi-deploy` 构建产物时执行，文件进入摘要及篡改校验，`multi-push` 不临时添加文件。`multi-server --static` 使用同一产物；开发预览不额外注入部署标记。公共 `source` 与其他目标不变。GitHub 仓库的 Pages 发布来源、自定义域名设置、DNS 和证书仍需自行配置。
+`multi-generate` 和 `multi-deploy` 会生成 Pages 所需的文件。可用 `multi-server --static` 查看该产物。另请在 GitHub 设置发布来源和自定义域名，并配置 DNS 和 HTTPS。
 
 ### 独立页面与静态文件
 
-`multi-*` 的输入包含整个 `source` 内容目录，不限于文章；`source/tools/public/`、`source/tools/db.json` 等合法路径不会被误判为构建缓存。宿主输出目录与根目录数据库不纳入输入；主题根目录的 `public/`、`db.json` 也不复制。`.env`、`.env.*`、`.git`、`.worktrees`、`.deploy_git`、`node_modules` 和私有 `.multi-context.json` 仍受保护，不因 `include` 而公开。
+多目标构建会处理 `source/` 下的文章、页面和静态文件。站点构建目录及主题根目录的 `public/`、`db.json` 不属于内容。即使设置 `include`，`.env`、`.env.*`、`.git`、`.worktrees`、`.deploy_git`、`node_modules` 和 `.multi-context.json` 也会排除。
 
 独立 HTML 小工具或静态站点可使用 Hexo 原生 `skip_render`，将文件原样输出，不套用主题布局：
 
@@ -1233,17 +1230,17 @@ hexo multi-generate global
 hexo multi-server global --static --port 4005
 ```
 
-`multi-server` 每次只选一个目标，不支持 `--all`。它与构建命令使用同一个目标文件和主题合并路径；不执行 Git，不要求发布凭据，不更新发布记录或 `latest`。多个终端可分别预览不同目标；同一目标也可在不同端口启动独立会话。
+`multi-server` 使用所选目标的配置，无需 Git 发布凭据。每次预览一个目标，要同时比较多个站点，可在不同终端指定不同的端口。
 
-- 默认开发模式：在系统临时目录创建 `doratiger-multi-preview-*` 私有会话（目录权限 0700），复用构建输入白名单和配置准备模块，运行真正的 `hexo server`。约每秒检查源文件、主题、目标及公共配置的变化；变化后复制新快照并重启隔离 Hexo，新增、修改、删除文件均生效。不把大图片每秒重新读入计算摘要。连续保存导致快照变化或文件被编辑器替换时，丢弃本次未完成副本并等待重试，已有预览暂时继续服务旧内容；新快照准备成功后才停止旧进程。重启期间会短暂停止服务，更新完成后**手工刷新浏览器**；不是浏览器自动刷新服务。
-- `--static`：校验该目标最新产物及输入摘要，在发布锁保护下复制产物到本次预览目录后立即释放锁，再运行 `hexo server --static`。缺失、过期或被篡改时直接拒绝，不自动执行 `multi-generate`。之后生成/清理不会改变当前静态预览；要查看新产物需重启预览命令。Hexo 的静态模式仍调用 `load()` 加载插件和运行生成器，可能执行第三方构建逻辑；HTTP 页面来自已校验的静态副本，不使用这些内存渲染结果。
-- `--port` / `-p`：默认 4000，范围 1–65535。端口被占用时失败，不结束其他服务，也不自动换端口。
-- `--ip` / `-i`：默认 `127.0.0.1`，当前只接受 IPv4 地址（上游 `hexo-server` 的 IPv6 URL 格式化不兼容）。手机联调可显式使用 `--ip 0.0.0.0`，这会向可访问本机网络的人暴露预览，请自行控制防火墙。
+- 默认开发预览会监听文章、静态文件、主题和配置。保存修改后等待服务重启，再刷新浏览器。
+- `--static` 预览最近一次构建的产物。若产物缺失、过期或校验失败，先运行 `hexo multi-generate <目标名>`。要查看新产物，重新启动静态预览。两种预览都会加载 Hexo 插件。
+- `--port` / `-p` 默认 4000，可选 1–65535。端口已占用时请换一个端口。
+- `--ip` / `-i` 接受 IPv4 地址，默认 `127.0.0.1`。需要从手机访问时，可用 `--ip 0.0.0.0` 监听局域网，并限制能访问该端口的设备。
 - 禁止 `--draft`、`--config`、`--output`、`--force` 等改变本命令边界的参数；开发模式也不渲染草稿。环境变量由启动进程提供，修改 shell 环境或依赖安装后应重启命令。
-- 配置错误、主题切换或工作目录变更会停止预览并输出脱敏错误，修正后重新运行；不会继续展示旧配置而宣称更新成功。主题资源和普通配置变化可自动重启，切换到另一主题不在该命令范围。
-- Ctrl+C / SIGTERM 会结束本次 Hexo 子进程并删除本次临时会话，不删除源文件、发布缓存或其他预览。SIGKILL、断电等不可捕获退出可能留下临时目录；其中包含配置副本，应先核对 `owner.json` 的宿主与 PID，再人工清理。不要发布整个会话目录。
+- 配置出错、切换主题或更换工作目录后，需重新启动预览。
+- 用 Ctrl+C 或 SIGTERM 结束预览并清理本次会话。异常退出后，系统临时目录中可能保留含配置副本的 `doratiger-multi-preview-*`。手动删除前，先按 `owner.json` 中的主机和 PID 确认进程已退出。
 
-预览仍会按目标设置加载浏览器端第三方服务，评论提交、访问统计等可能访问真实服务。命令不自动拦截这些请求，也不自动模拟评论后端；检查 UI 与验证服务端发布结果是两个独立步骤。
+本地预览会连接目标配置的评论和统计服务。要试发评论或测试访问量，请在预览目标中填写测试服务的地址。
 
 ### 发布安全及恢复
 
@@ -1251,17 +1248,17 @@ hexo multi-server global --static --port 4005
 
 发布保留获取到的远端历史，移除已不在产物中的旧页面，默认普通推送，不修改宿主源码仓库。普通 `.deploy_git` 不被复用。远端拒绝或非快进返回 `MULTI_GIT`；检查凭据和远端变更后重新执行对应目标。若远端已收到产物，重试会比较实际 tree，不重复创建提交。
 
-`--force` **仅用于 `multi-push`**（支持单目标或 `--all`），使用真正的 `git push --force`，不是 `--force-with-lease`。它允许接管未知归属分支，并可能覆盖 fetch 之后其他人提交的内容；服务端保护分支仍可能拒绝。它不清空已经 fetch 的历史，也不绕过输入、产物、路径和锁校验；相同且归属匹配的 tree 仍跳过推送。接管时即使 tree 相同也补一个带归属标识的提交。启用时会输出风险警告；`--dry-run` 不连接或修改远端。不要对源码分支使用此选项。
+`multi-push --force` 可对单个目标或 `--all` 强制推送，并接管已有分支。它执行 `git push --force`，可能覆盖他人的新提交。只对专用发布分支使用。接管会写入归属标识，即使产物与远端内容相同。远端的分支保护规则仍然有效。
 
-多目标串行，失败即停，已经推送的目标不自动回滚。输出中会列出各目标所处阶段。整个运行目录有排他锁；遇到 `MULTI_LOCK`，先检查 `plugins/multi_deploy/lock` 中记录的进程与主机，确认进程结束后再手工移除该锁，不直接清理活跃构建。
+多目标串行，失败即停，已经推送的目标不自动回滚。输出中会列出各目标所处阶段。整个运行目录有排他锁；遇到 `MULTI_LOCK`，先检查 `plugins/multi_deploy/lock` 中记录的进程与主机，使用自定义 `work_dir` 时检查对应目录的 `lock`，确认进程结束后再手工移除该锁，不直接清理活跃构建。
 
 构建副本和历史运行目录会保留用于检查，可能占用较多空间；使用下面的清理命令处理。不要把整个运行目录作为静态网站发布。
 
 ### 本地发布记录与清理
 
-Git 依赖在执行命令时检查，而不是加载主题时检查。`multi-generate`（包含发布分支校验）、`multi-push` 和 `multi-deploy` 找不到 Git 时，以非零状态退出并显示 `MULTI_GIT_MISSING`，提示安装 Git、检查 PATH 和运行 `git --version`；不自动安装。普通 Hexo 构建不因此失败，`multi-server`、`multi-history` 和 `multi-clean` 不要求安装 Git。
+如果 `multi-generate`、`multi-push` 或 `multi-deploy` 报 `MULTI_GIT_MISSING`，请安装 Git 或设置 `PATH`，运行 `git --version` 确认可用。`multi-generate` 也需要 Git 来检查发布分支名称。
 
-发布诊断可使用 `hexo multi-push github --debug`（同样适用于 `multi-generate` / `multi-deploy`）。Git 子命令失败时额外输出 `[multi-debug]`：操作名、退出码、耗时毫秒和错误分类，例如 `github-rule-rejection`、`authentication`、`network`、`timeout`。不会输出原始 Git stderr、完整参数、配置、令牌或保护规则的放行链接；未知错误保持 `git-failed`。这些诊断不写入发布记录，也不会自动重试、强推或绕过安全规则。
+排查 Git 错误时，可在 `multi-generate`、`multi-push` 或 `multi-deploy` 后加 `--debug`，例如 `hexo multi-push cn --debug`。查看 `[multi-debug]` 行中的 Git 操作、退出码、耗时和错误类别，可以区分身份验证、网络、超时和远端规则拒绝等问题。
 
 ```bash
 hexo multi-history cn
@@ -1274,11 +1271,11 @@ hexo multi-clean cn --apply --yes    # 实际删除
 hexo multi-clean --all --apply --yes
 ```
 
-`multi-history` 只读取 `<work_dir>/history/<目标>/`，不连接远端、不重新检查产物，也不读取目标配置文件。按时间倒序显示，`--limit` 默认 20，表示所选目标合计的显示上限；`--json` 输出结构化记录，机器读取时加 `--silent` 关闭 Hexo 启动日志。没有运行目录时返回空结果，不创建目录。
+`multi-history` 按时间从新到旧显示所选目标在 `<work_dir>/history/` 中的本地记录。`--limit` 默认显示合计 20 条。脚本读取时使用 `--json --silent` 获取 JSON 并关闭 Hexo 启动日志。
 
 发布记录由 `multi-push` / `multi-deploy` 在取得工作目录锁后自动创建，记录目标、操作、时间、分支、force、产物标识、提交 SHA（取得时）、阶段及脱敏错误码。配置/身份/认证预检或锁获取失败发生在运行建立前，不新增记录；`generate` 和 `--dry-run` 不新增发布记录。
 
-结果包括 `published`（已发布）、`unchanged`（无变化）、`failed`（失败）、`skipped`（因前序失败未执行）和 `unconfirmed`（结果未确认）。调用 Git push 前先落盘提交 SHA 和阶段；push 或后续远端验证出错时，保守记录为未确认，不能据此断言远端没收到。进程异常中断留下的未完成记录同样显示未确认。记录只代表当次操作，不代表网站或后续工作流状态；不保存令牌、提交消息或原始 Git 输出。
+结果包括 `published`（已发布）、`unchanged`（内容相同）、`failed`（失败）、`skipped`（前一个目标失败后跳过）和 `unconfirmed`（结果待确认）。若发布中断或远端响应丢失，记录可能为 `unconfirmed`。此时请对照记录中的提交 SHA 和远端分支，确认提交是否已经推送。
 
 `cleanup.keep_builds` 和 `cleanup.keep_records` 都必须为正整数，默认分别为 3 和 20，按目标独立计算，**仅执行清理时生效，不自动删除**。最新指针引用的产物始终保留，即使它不在最近 N 次构建中；因此实际保留数可能略多。发布记录与产物独立保留，历史记录存在不保证对应产物仍在本地。
 
@@ -1286,13 +1283,13 @@ hexo multi-clean --all --apply --yes
 
 预览和删除都拒绝已有运行锁；删除复用构建/发布的同一把锁。发现路径越界、异常符号链接、无法识别的运行结构或归属不明时拒绝清理，不修改源码、远端仓库或最新产物指针。删除的旧副本及记录不进入回收站；完整构建可重新生成，但已删除记录无法由此恢复。
 
-能识别的历史记录/最新指针原子写入临时文件会在清理时移除，不阻塞记录查询；不识别的文件仍拒绝自动处理。非空 Git 临时目录必须具有 `.git/config` 等预期结构；若 Git 初始化中途失败而缺失这些结构，需人工确认后处理，不自动猜测归属。
+遇到无法识别的目录时，先查看其中的文件。例如 Git 初始化中断后，临时目录可能缺少 `.git/config`，需要人工确认归属后再清理。
 
-临时 CI 环境如需跨运行保存历史，应由工作流保存 `history/` 为构建附件或持久化运行目录；主题不自动修改工作流。
+要在临时 CI 环境中保留发布记录，可把 `<work_dir>/history/` 存为工作流附件，或使用持久化的工作目录。
 
 ### CDN、搜索与第三方插件
 
-多目标命令不隐式执行 CDN 上传、Algolia 索引更新或任意 shell 钩子。开启 CDN 时先显式运行既有 `hexo cdn sync`，目标 manifest 的桶、域名和 key 前缀必须匹配；构建只把记录复制进隔离目录，默认 CDN manifest 位置不变。第一版不调度多桶同步。
+使用正文图片 CDN 时，在构建之前运行 `hexo cdn sync`。各目标使用与其桶、域名和对象键前缀匹配的 manifest。
 
 本地搜索索引及 Sitemap 随各目标构建。Algolia 远端索引需显式更新：
 
@@ -1304,19 +1301,15 @@ hexo algolia --all --dry-run
 hexo algolia --all
 ```
 
-`--target` 选择一个已启用的 multi 目标（不要求配置 publish），复用目标的 `site` / `theme` 合并与隔离快照，先通过真实 Hexo generate 处理文章，再读取该副本的数据库生成索引。不读取公共旧数据库，不修改公共 public/db.json，不产生发布记录，结束清理临时副本。日志显示目标、有效站点 URL 和索引名；dry-run 输出待写入的公开文章，不写远端。实际更新仍默认清空索引，可用 `--clean false` 禁用清空；失败可能已部分写入，重试前核对远端。
+用 `--target` 按一个目标的 `site` 和 `theme` 设置建立索引。只做索引的目标可以省略 `publish`。要先看索引名、站点网址和待写入的记录，加上 `--dry-run`。省略目标选项时，`hexo algolia` 使用公共配置，直接读取当前文章。
 
-`--all` 按主题主配置 `multi_deploy.targets` 的顺序逐个处理所有目标，与 `--target` 互斥，不接受位置参数。所有目标共用本次源文件快照，各自隔离构建；`--dry-run` 和 `--clean false` 应用于每个目标。沿用单目标行为，未启用 Algolia 的目标提示后跳过；遇到构建或索引错误则停止，之前已更新的索引不回滚。无需 Git publish 配置。
+`--all` 按 `multi_deploy.targets` 的配置顺序处理所有已启用 Algolia 的目标。`--dry-run` 和 `--clean false` 对每个目标都生效。遇错会停止，已经更新的索引会保留。若写入中断，重试前先检查对应的远端索引。
 
-不传 `--target` 或 `--all` 保持原有公共配置命令；多目标构建、预览和 Git 发布不会自动更新 Algolia。若环境变量 `ALGOLIA_INDEX_NAME` 与目标 `theme.search.algolia.index_name` 显式配置不一致，所有隔离目标运行均报 `MULTI_ALGOLIA_ENV`，请取消或对齐该环境变量，不能让前端查询与索引写入指向不同索引。其他凭据仍按现有环境变量优先规则读取，不打印密钥。不同域名应使用不同索引。
+为使用不同域名的目标分别设置 `theme.search.algolia.index_name`。若出现 `MULTI_ALGOLIA_ENV`，检查环境变量 `ALGOLIA_INDEX_NAME`，取消设置或改成与目标配置相同的值。
 
-主题不替用户改工作流或配置跨域 canonical。
-
-Algolia `objectID` 使用文章相对源路径的 SHA-256，不再使用临时数据库 ID。重建、修改正文/标题、切换域名或 permalink 不改变记录身份；`fields` 不能覆盖 objectID。升级此规则后需默认清空并重建一次索引，移除旧 ID。之后 `--clean false` 可覆盖同一路径的已有文章，但不删除旧记录；移动/重命名源文件或删除文章后仍需完整重建。
+索引根据文章源文件的相对路径生成 `objectID`。启用 `--clean false` 后，同一路径的文章会覆盖旧记录。升级自旧版记录 ID，或移动、重命名、删除文章及将文章改为加密或排除搜索后，请按默认方式完整重建索引，以清除旧记录。
 
 source、主题、宿主 scripts 和配置复制到独立目录，复用已安装 npm 依赖；不复制整个宿主仓库或 `.env`。额外依赖宿主任意文件的插件需单独评估。隔离目录不是安全沙箱：已有第三方插件仍为受信任代码，其主动联网不在此功能的拦截范围内。
-
-测试用本地 `git init --bare` 仓库，不使用正式推送目标。命令、构建、远端 ref/tree 与浏览器最终页面均需验证；主题测试命令见设计文档。
 
 ---
 
@@ -1324,20 +1317,14 @@ source、主题、宿主 scripts 和配置复制到独立目录，复用已安�
 
 在博客根目录的 `_config.hexo-theme-doratiger.yml` 中开启导出，默认关闭。
 
-Enable Markdown editions in the blog's `_config.hexo-theme-doratiger.yml`. The default is off.
-
 ```yaml
 llms:
   enable: true
 ```
 
-运行 `hexo generate` 后，站点根目录的 `llms.txt` 按发布日期从新到旧列出阅读版链接。例如，`/posts/hello/` 的阅读版位于 `/posts/hello/index.md`。导出使用 Hexo 渲染后的正文，复杂结构可保留为 HTML。
+运行 `hexo generate` 后，站点根目录的 `llms.txt` 按发布日期从新到旧列出阅读版链接。目录式链接 `/posts/hello/` 对应 `/posts/hello/index.md`，文件式链接 `/posts/hello.html` 对应 `/posts/hello.md`。导出使用 Hexo 渲染后的正文，复杂结构可保留为 HTML。
 
-要排除单篇文章，在其 Front Matter 中设置 `llms: false`。`sitemap: false` 仅控制站点地图。草稿、隐藏文章、设置密码的文章以及由标签规则加密的文章会自动跳过。`canonical: false` 或规范网址指向其他页面的文章也会跳过。多目标构建按各目标的配置执行，如果没有可导出的文章，该目标不生成 `llms.txt`。
-
-Run `hexo generate` to build the editions. The site's `llms.txt` links to each edition, newest post first. For example, the edition for `/posts/hello/` is at `/posts/hello/index.md`. Editions use rendered post content and can retain HTML for complex structures.
-
-Set `llms: false` in a post's front matter to omit it. The `sitemap: false` setting applies only to the sitemap. The generator skips drafts, hidden posts, posts with passwords, and posts encrypted by tag. It also skips posts with `canonical: false` or a canonical URL pointing elsewhere. Each build target uses its own settings and generates `llms.txt` only when it has at least one eligible post.
+要排除单篇文章，在其 Front Matter 中设置 `llms: false`。`sitemap: false` 仅控制站点地图。导出只遍历当前构建可见的文章，跳过草稿、隐藏文章、无正文的文章、有密码的文章和启用标签加密后匹配规则的文章。单篇 `canonical: false` 始终排除导出；启用 canonical 时，规范网址指向其他页面的文章也会跳过。多目标构建按各目标的配置执行，如果没有可导出的文章，该目标不生成 `llms.txt`。
 
 ---
 
@@ -1345,19 +1332,11 @@ Set `llms: false` in a post's front matter to omit it. The `sitemap: false` sett
 
 ### 构建缓存说明
 
-1. 原始配置项
+修改 `scripts/filters/*` 后若页面仍显示旧内容，可清理缓存并重新生成站点。
 
-    ```bash
-    npx hexo clean && npx hexo generate
-    ```
-
-2. 配置项说明
-
-    - 修改 `scripts/filters/*` 等构建期逻辑后，建议清理并重建。
-
-3. 配置建议
-
-    - 避免 Hexo db 缓存导致 `public/` 保留旧 HTML。
+```bash
+npx hexo clean && npx hexo generate
+```
 
 ---
 
@@ -1369,8 +1348,4 @@ Set `llms: false` in a post's front matter to omit it. The `sitemap: false` sett
 
 `sidebar.info.avatar_day` 与 `avatar_night` 可分别指定日夜头像，未配置的一侧回退到原有 `avatar`。两项都留空时保留单图行为。切换复用主题的日／夜／跟随系统状态。
 
-Set `sidebar.info.avatar_day` and `avatar_night` for appearance-specific avatars. An omitted variant falls back to the existing avatar; omitting both preserves the single-image behavior. Images follow the existing day/night/system setting.
-
-正文可以使用 `.appearance-image` 容器，包含 `.appearance-image-day`、`.appearance-image-night` 两张图片；请提供相同尺寸和替代文本。关于页迎宾图可附加 `.about-welcome`，最大宽度为 240px。
-
-Page content can use an `.appearance-image` container with `.appearance-image-day` and `.appearance-image-night` images of equal dimensions and equivalent alt text. Add `.about-welcome` for a centered welcome image capped at 240px.
+正文可以使用 `.appearance-image` 容器，将 `.appearance-image-day`、`.appearance-image-night` 两张图片作为直接子元素；请提供相同尺寸和替代文本。关于页迎宾图可附加 `.about-welcome`，最大宽度为 240px。

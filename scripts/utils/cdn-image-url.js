@@ -1,18 +1,19 @@
 "use strict";
 
-const path = require("path");
-
 function splitSuffix(value) {
     const match = String(value || "").match(/^([^?#]*)(.*)$/);
     return { pathname: match ? match[1] : "", suffix: match ? match[2] : "" };
 }
 
 function localLogicalPath(value, pagePath = "") {
-    if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(String(value || ""))) return "";
-    const pathname = decodeURIComponent(splitSuffix(value).pathname);
-    const localPath = pathname.replace(/^\/+/, "");
-    if (!pathname || pathname.startsWith("/")) return localPath;
-    return path.posix.normalize(path.posix.join(pagePath, localPath)).replace(/^\.\/|^\/+/, "");
+    if (!value || /^(?:[a-z][a-z\d+.-]*:|\/\/|[?#])/i.test(value)) return "";
+    try {
+        const url = new URL(value, `https://doratiger.invalid/${pagePath}`);
+        if (url.origin !== "https://doratiger.invalid") return "";
+        return decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    } catch {
+        return "";
+    }
 }
 
 function rewriteSrcset(value, replace) {

@@ -2,8 +2,20 @@
 
 ## Unreleased
 
-- 新增可选的 Markdown 阅读版导出。启用 `llms.enable` 后，Hexo 构建时生成公开文章的 `.md` 文件及 `llms.txt` 目录。
-- Added optional Markdown editions. Enable `llms.enable` to generate a `.md` file for each eligible post and a directory at `llms.txt`.
+- 主题命令现在识别显式传入的 `false`。原先用数字设置布尔选项的脚本，请改用 `true` 或 `false`。
+- Theme commands now recognize an explicit `false` value. If your scripts use numbers for boolean options, replace them with `true` or `false`.
+
+- 主题配置指南现有[中文](./CONFIG.md)和[英文](./CONFIG_en.md)两版。
+- The configuration guide is now available in [Chinese](./CONFIG.md) and [English](./CONFIG_en.md).
+
+- 修复定时文章和加密正文进入搜索索引的问题。Algolia 读取当前源文件，本地搜索按目标配置选择文章或页面，开启正文索引后可检索摘要分隔符之后的内容。升级后运行一次默认的完整索引更新，以清除旧记录。
+- 修复图片 CDN 对文件式文章链接和特殊文件名的处理。`hexo cdn prune` 中断后可重新运行，已删除的对象会跳过。
+- 修复多目标构建将含 `ERROR` 或 `FATAL` 的文件名误报为构建失败的问题。Git 发布现在包含被全局 Git 忽略规则命中的站点产物。
+- 搜索资源按主题配置加载，评论资源随页面上的评论区加载。修复外链查询参数、资源 CDN 覆盖、侧栏作者信息开关和访客统计。移动端允许手势缩放。
+- 首页、标签和分类路由跟随 Hexo 配置。修复内置页面标题、条款许可证和关于页示例，Markdown 阅读版保留段落开头的字面标记。
+
+- 新增可选的 Markdown 阅读版导出。启用 `llms.enable` 后，Hexo 构建时生成公开文章的 `.md` 文件及列出阅读版链接的 `llms.txt`。
+- Added optional Markdown editions. Enable `llms.enable` to generate a `.md` file for each eligible post and list the links in `llms.txt`.
 
 - 新增可选日夜头像及正文日夜图片，复用现有主题状态；保留单头像配置，取消头像悬停旋转。
 - Add optional appearance-aware avatars and content images using the existing theme state; preserve single-avatar configuration and remove avatar hover rotation.
@@ -20,7 +32,7 @@
 
 - Algolia 新增 `--target` 目标配置支持，隔离构建最新文章再生成索引，支持 dry-run；环境索引与目标显式索引冲突时报错，防止多目标误写共享索引。
 
-- 新增目标级 `publish.pages`：显式生成 `.nojekyll` 与可选 `CNAME`，检查源文件/生成器域名冲突，纳入产物校验；保留 `multi-*` 命令名并在 CLI 帮助中标识 DoraTiger，不修改远程 Pages 设置。
+- 新增目标级 `publish.pages`：显式生成 `.nojekyll` 与可选 `CNAME`，检查源文件/生成器域名冲突，纳入产物校验；CLI 帮助中标明这些命令由主题提供。
 
 - multi 发布失败时支持 `--debug` 输出白名单化的 Git 操作、退出码、耗时及错误分类，不输出原始 stderr；未安装 Git 或 PATH 不可见时提供独立的中英繁安装提示。
 
@@ -33,7 +45,7 @@
 
 - 新增默认关闭的多目标构建与 Git 发布命令：单个目标文件包含 site/theme 差异，隔离调用 Hexo CLI，校验产物并保留 Git 历史；相同产物重复推送不新增提交。公共 theme_config 与目标主题覆盖在提前合并阶段统一生效。
 - 多目标 Git 发布支持目标级提交信息、作者和邮箱、HTTPS 环境变量令牌认证；`multi-push --force` 显式允许接管目标分支和强制推送，仍校验产物。
-- 新增 `multi-history` 本地发布记录查询与 `multi-clean` 运行数据清理：自动记录发布结果及未确认状态，清理默认预览、显式确认删除，按目标保留历史并保护最新产物和共享输入；不增加远程状态监控。
+- 新增 `multi-history` 本地发布记录查询与 `multi-clean` 运行数据清理：自动记录发布结果及未确认状态，清理默认预览、显式确认删除，按目标保留历史并保护最新产物和共享输入。
 
 - 新增可选文章级 AI 辅助声明：Front Matter `ai.tools/usage/note`，顶部元数据锚点与文末完整说明，支持简中、繁中、英文，无额外依赖。
 

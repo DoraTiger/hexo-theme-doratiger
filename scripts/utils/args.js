@@ -1,33 +1,29 @@
 "use strict";
-const getOption = (options, names, defaultValue) => {
-    for (let name of names) {
-        if (options[name] !== undefined) {
-            return options[name];
-        }
-    }
-    return defaultValue;
-};
 
-const getBoolOption = (options, names, defaultValue) => {
-    let value = getOption(options, names, defaultValue);
-    if (typeof value === "boolean") {
-        return value;
-    }
-    if (typeof value === "string") {
-        value = value.toLowerCase();
-        if (value === "true") {
-            return true;
-        } else if (value === "false") {
-            return false;
+// Hexo's Minimist arguments can contain booleans or strings for the same flag.
+// Return a copy so a theme command never changes Hexo's global arguments.
+function booleanOptions(options, flags) {
+    const parsed = { ...options };
+    for (const flag of flags) {
+        const names = Array.isArray(flag) ? flag : [flag];
+        const key = names[0];
+        let value;
+        for (const name of names) {
+            const raw = options[name];
+            if (raw === undefined) continue;
+            const input = typeof raw === "string" ? raw.toLowerCase() : raw;
+            if (input !== true && input !== false && input !== "true" && input !== "false") {
+                throw new TypeError(`--${key} must be true or false`);
+            }
+            const enabled = input === true || input === "true";
+            if (value !== undefined && enabled !== value) {
+                throw new TypeError(`Conflicting values for --${key}`);
+            }
+            value = enabled;
         }
+        if (value !== undefined) parsed[key] = value;
     }
-    if (typeof value === "number") {
-        return value !== 0;
-    }
-    return Boolean(defaultValue);
+    return parsed;
 }
 
-module.exports = {
-    getOption,
-    getBoolOption
-}
+module.exports = { booleanOptions };

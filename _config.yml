@@ -4,11 +4,12 @@
 # Github: https://github.com/doratiger/hexo-theme-doratiger
 # License: MIT
 #
-# 配置指南：./docs/config.md
-# 主题更新日志：./docs/changelog.md
+# 以下文档路径相对主题目录 / Documentation paths are relative to the theme directory
+# 配置指南：./docs/CONFIG.md
+# 主题更新日志：./docs/CHANGELOG.md
 #
-# Guide: ./docs/config.md
-# Changelog: ./docs/changelog.md
+# Guide: ./docs/CONFIG_en.md
+# Changelog: ./docs/CHANGELOG.md
 # --------------------------------------------------
 
 # --------------------------------------------------
@@ -76,7 +77,7 @@ sidebar:
     enable: true
 
     # 是否开启文章目录数字编号
-    # Whether to enable TOC
+    # Show heading numbers in the table of contents
     number: false
 
     # 目录深度
@@ -105,12 +106,14 @@ header:
   # Navigation menu, key is used to associate languages/*.yml,
   # and the display order is in the order of configuration
   menu:
-    - { key: "home", url: "/" }
-    - { key: "archives", url: "/archives" }
-    - { key: "categories", url: "/categories" }
-    - { key: "tags", url: "/tags" }
+    # 留空 url 时使用 Hexo 的首页、归档、分类和标签目录
+    # Omit url to follow Hexo's index, archive, category and tag directories
+    - { key: "home" }
+    - { key: "archives" }
+    - { key: "categories" }
+    - { key: "tags" }
     - { key: "about", url: "/about" }
-    # - { key: "page404", url: "/404" }
+    # - { key: "page404", url: "/404.html" }
     # - { key: "redirect", url: "/redirect" }
     # - { key: "terms", url: "/terms" }
     # - { key: "privacy", url: "/privacy" }
@@ -191,9 +194,8 @@ footer:
 # Home Page Configuration
 # --------------------------------------------------
 home:
-  # 最近文章中显示的字数，推荐使用 '<!-- more -->' 来定位要截断的内容
-  # Number of words displayed in recent articles,
-  # it is recommended to use '<!-- more -->' to locate the content to be truncated
+  # 首页优先使用 <!-- more --> 之前的摘要；没有摘要时，按 length 截取正文字符
+  # Prefer the excerpt before <!-- more -->. Otherwise, truncate the text to length characters when enabled.
   auto_excerpt:
     enable: true
     length: 200
@@ -206,7 +208,7 @@ home:
     date: true
 
     # 是否显示文章更新时间
-    # Whether to display the article release time
+    # Show the date the post was last updated
     update: true
 
     # 是否显示文章分类
@@ -234,7 +236,7 @@ post:
     date: true
 
     # 是否显示文章更新时间
-    # Whether to display the article release time
+    # Show the date the post was last updated
     update: true
 
     # 是否显示文章分类
@@ -245,8 +247,8 @@ post:
     # Whether to display article tags
     tags: true
 
-    # 是否显示文章摘要
-    # Whether to display the article abstract
+    # 保留字段。文章详情页直接显示正文，首页摘要由 home.post_meta.excerpt 控制
+    # Reserved. Post pages show the full text. Use home.post_meta.excerpt for previews.
     excerpt: true
 
   # 代码样式
@@ -306,17 +308,17 @@ post_extend:
     # Whether to enable estimated reading time
     enable: true
 
-    # 每分钟阅读字数
-    # Words per minute
+    # 每分钟阅读的字符数，忽略 HTML 标签和空白
+    # Characters per minute, excluding HTML tags and whitespace
     wpm: 300
 
-  # 文章二维码（手机扫码阅读）
-  # Article QR code
+  # 扫码阅读二维码，宽度不超过 767px 时隐藏
+  # Scan-to-read QR code. Hidden at viewport widths of 767px or less.
   qrcode:
     enable: true
-    # 二维码大小
+    # 二维码边长（像素） / QR code size in pixels
     size: 120
-    # 提示文案
+    # 提示文案，留空使用内置翻译 / Caption. Leave empty for the built-in translation.
     tip: ""
 
   # 打赏/赞助按钮
@@ -364,7 +366,7 @@ tag:
 
 # --------------------------------------------------
 # 关于页配置
-# about Page Configuration
+# About Page Configuration
 # --------------------------------------------------
 about:
   # 是否开启关于页
@@ -384,8 +386,8 @@ terms:
   # Title
   title: ""
 
-  # 知识产权声明（为空则自动使用 copyright 配置）
-  # License statement (empty = auto use copyright config)
+  # 留空时使用 post.copyright 的许可证和链接；单独命名的许可证以文本展示
+  # Inherit post.copyright when empty. A different license is shown as plain text.
   license: ""
 
   # 额外条款内容（支持 HTML）
@@ -462,18 +464,21 @@ page404:
 # Theme Style Configuration
 # --------------------------------------------------
 style:
-  # Appearance strategy: night | day | system
+  # 默认外观 / Default appearance: night | day | system
   appearance: "night"
 
-  # Shared accent colors
+  # 夜间与日间共用的强调色 / Accent colors shared by both appearances
   accent: "#E7A63A"
   accent_secondary: "#73C4F5"
 
   typography:
+    # 基础字号 / Base font size
     font_size: "16px"
 
   layout:
+    # 正文舞台宽度 / Content stage width
     content_width: "46rem"
+    # 侧栏宽度 / Sidebar width
     sidebar_width: "18rem"
 
 # --------------------------------------------------
@@ -526,7 +531,7 @@ resource:
 
   # prism.js 资源路径
   # Resource path for prism.js
-  # not support yet
+  # 预留的资源配置，主题默认使用 highlight.js / Reserved resource definition. The default highlighter is highlight.js.
   prism.js:
     # 是否启用 CDN，优先级高于全局配置
     # Whether to enable CDN, higher priority than global configuration
@@ -641,7 +646,7 @@ resource:
 
 # --------------------------------------------------
 # 第三方资源配置，全部页面生效
-# Thirdpary Resource Configuration, effective on all pages
+# Third-party resources loaded on all pages
 # --------------------------------------------------
 thirdparty:
   # font-awesome 资源路径
@@ -750,9 +755,8 @@ search:
     # Algolia index API Key, used for index update
     api_key: ""
 
-    # Algolia 搜索 API 密钥，用于网页搜索
-    # Algolia Search API Key, used for web search
-    # empty for use api_key
+    # 网页搜索使用的只读密钥，优先读取 ALGOLIA_SEARCH_KEY
+    # Search-only key for the browser. ALGOLIA_SEARCH_KEY takes precedence.
     search_key: ""
 
     # Algolia 索引名称
@@ -793,8 +797,8 @@ search:
 
     # 搜索范围合并策略
     # Search field merge strategy: merge | replace
-    # merge: 按 Hexo deepMerge 规则合并（可能保留默认尾项）
-    # replace: 以用户配置为准覆盖默认数组
+    # merge 按索引合并，可能保留默认尾项；replace 使用优先级最高的显式列表
+    # merge combines lists by position and may keep trailing defaults. replace uses the highest-priority explicit list.
     field_merge_strategy: "merge"
 
     # 是否搜索正文
@@ -820,8 +824,8 @@ cdn_image:
   # Whether to rewrite synced post-body image URLs to CDN URLs
   enable: false
 
-  # 当前唯一实现为 qiniu；关闭时不会访问远端
-  # The only implemented provider is qiniu; disabled mode never accesses remote services
+  # 存储服务商，目前支持 qiniu
+  # Storage provider. Supported value: qiniu
   provider: "qiniu"
 
   # 公开 CDN 域名，不以斜杠结尾
@@ -832,8 +836,8 @@ cdn_image:
   # Common prefix for Qiniu object keys
   key_prefix: "images"
 
-  # 相对于 Hexo 根目录；主题不会修改宿主仓库的忽略或提交规则
-  # Relative to Hexo base directory; the theme never changes host Git policy
+  # 相对路径从 Hexo 根目录解析，也可指定绝对路径
+  # Use an absolute path or a path relative to the Hexo site root
   manifest_path: "plugins/cdn_image/.hexo-cdn-image-manifest.json"
 
   # CDN 图片加载失败时回退到随站点发布的本地图片
@@ -852,16 +856,16 @@ cdn_image:
 # Statistics Function Configuration
 # --------------------------------------------------
 statistics:
-  # 是否开启 PV 统计
-  # Whether to enable PV statistics
+  # 是否启用访问统计
+  # Enable visitor statistics
   enable: false
 
   # 统计系统
   # Statistics system: busuanzi | counter
-  # busuanzi: 第三方服务（可能不稳定）
-  # busuanzi: third-party service (may be unstable)
-  # counter: 自建统计（轻量级，支持 API 或 localStorage）
-  # counter: self-hosted statistics (lightweight, API/localStorage)
+  # busuanzi: 使用不蒜子统计服务
+  # busuanzi: use the Busuanzi visitor counter
+  # counter: 使用自建 API 或浏览器 localStorage
+  # counter: use a self-hosted API or browser localStorage
   type: "counter"
 
   # busuanzi 配置
@@ -881,11 +885,12 @@ statistics:
   counter:
     # Counter API 地址（留空使用 localStorage 方案）
     # Counter API URL (empty = use localStorage)
-    # API 接口格式: GET /count?page=<path> 返回 { site: number, page: number }
+    # GET /count?page=<path>&uid=<visitor-id>，返回 site_pv、page_pv、site_uv、page_uv
+    # Return site_pv, page_pv, site_uv and page_uv for the requested page and visitor
     api: ""
 
-    # 是否开启 UV 统计
-    # Whether to enable UV statistics
+    # true 显示独立访客数（UV），false 显示访问次数（PV）
+    # Show unique visitors (UV) when true or page views (PV) when false
     uv: true
 
 # --------------------------------------------------
@@ -908,6 +913,8 @@ comment:
     owner: ""
     repo: ""
     client_id: ""
+    # Gitment 必填。访客可以在启用 Gitment 评论的页面上查看此值。
+    # Required by Gitment. Visitors can read this value on pages with Gitment comments.
     client_secret: ""
 
   # valine 配置
@@ -925,8 +932,8 @@ comment:
     envId: ""
 
 # --------------------------------------------------
-# 规范网址：独立于 multi；不改变导航、搜索、评论或访问域名
-# Canonical URLs: independent of multi; navigation, search and comments stay local
+# 规范网址
+# Canonical URLs
 # --------------------------------------------------
 canonical:
   # 默认自引用；关闭后不生成 canonical，sitemap 沿用当前站点
@@ -945,8 +952,8 @@ robots:
   # Whether to enable
   enable: true
 
-  # 额外禁止路径（除默认的 /admin/ /api/ /tmp/ 外）
-  # Additional disallow paths
+  # 写入 robots.txt 的禁爬路径
+  # Paths listed as Disallow in robots.txt
   disallow:
     - /admin/
     - /api/
@@ -965,8 +972,8 @@ sitemap:
   # Output format: xml | txt | both
   format: "both"
 
-  # 默认更新频率
-  # Default change frequency: always | hourly | daily | weekly | monthly | yearly | never
+  # XML 站点地图中文章的更新频率
+  # Post change frequency in the XML sitemap: always | hourly | daily | weekly | monthly | yearly | never
   changefreq: "weekly"
 
   # 各类型页面优先级（0.0 - 1.0）
@@ -985,14 +992,14 @@ sitemap:
 # --------------------------------------------------
 # 在 Hexo 根目录的 _config.hexo-theme-doratiger.yml 中配置 multi_deploy，包括目标与全部 publish 参数
 # Configure multi_deploy, including targets and all publish parameters, in _config.hexo-theme-doratiger.yml at the Hexo root
-# 子配置仅允许 site/theme 个性化覆盖；未填写字段继承公共配置，不可重定义 multi_deploy 或放入发布参数
-# Child files allow only site/theme overrides; omitted fields inherit shared config; no multi_deploy or publishing parameters
+# 目标配置文件用 site 和 theme 覆盖站点与主题设置，其余字段继承公共配置
+# Target files use site and theme to override shared site and theme settings. Other fields are inherited.
 multi_deploy:
-  # 命令始终注册；仅执行时检查开关
-  # Commands always register; this switch is checked when invoked
+  # 启用多目标命令
+  # Enable the multi-target commands
   enable: false
-  # 相对 Hexo 根目录；仅保存运行数据，不是插件源码目录
-  # Relative to the Hexo root; runtime data only, not plugin source
+  # 存放构建产物和发布记录的目录，相对于 Hexo 根目录
+  # Directory for builds and publishing records, relative to the Hexo site root
   work_dir: plugins/multi_deploy
   # 影响渲染的环境变量名，计入构建摘要，不保存明文值
   # Rendering environment variable names included in the build fingerprint
@@ -1003,8 +1010,8 @@ multi_deploy:
     keep_builds: 3 # 每目标保留最近完整构建，始终保护最新产物 / Recent complete builds per target; latest always protected
     keep_records: 20 # 每目标保留的发布记录数 / Publication records retained per target
   targets: {}
-  # 目标名不可使用内部快照保留名称 input
-  # Target names must not use the reserved snapshot name input
+  # input 是保留的目标名称
+  # The target name input is reserved
   # 预览：hexo multi-server cn --port 4003（默认只监听 127.0.0.1）
   # Preview: hexo multi-server cn --port 4003 (binds to 127.0.0.1 by default)
   # --static 仅预览已校验的最新产物；开发预览目标可不填 publish
@@ -1017,12 +1024,12 @@ multi_deploy:
   #       type: git
   #       repo: /absolute/path/to/cn.git
   #       branch: pages
-  #       # 可选 GitHub Pages 适配；不自动设置远程 Pages 或 DNS
-  #       # Optional GitHub Pages adaptation; does not configure remote Pages or DNS
+  #       # 构建 GitHub Pages 所需的文件
+  #       # Generate files for GitHub Pages
   #       pages:
   #         enable: false # 开启时生成 .nojekyll / Generate .nojekyll when enabled
-  #         # cname: www.example.com # 可选，仅域名；不从 url 推导 / Optional bare domain, never inferred from url
-  #       message: "Publish cn" # 可选，单行；保留内部标识 / Optional single line; internal trailers retained
+  #         # cname: www.example.com # 可选的自定义域名 / Optional custom domain, without a scheme or path
+  #       message: "Publish cn" # 可选的单行提交说明 / Optional single-line commit message
   #       name: "Publisher" # 可选，覆盖作者与提交者姓名 / Optional author and committer override
   #       email: "publisher@example.com" # 可选，否则继承 Git / Optional; otherwise inherit Git
   #       # HTTPS 才可使用以下认证项；不要填写令牌明文

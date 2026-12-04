@@ -1,5 +1,6 @@
 "use strict";
 
+const { booleanOptions } = require("../../utils/args");
 const { findPostBodyImages } = require("../../utils/cdn-image-assets.js");
 const { getCdnImageConfig } = require("../../utils/cdn-image-config.js");
 const { validateCdnImageConfig } = require("../../utils/cdn-image-config.js");
@@ -26,6 +27,7 @@ async function runCdnCommand(hexo, options = {}, callback) {
             throw new Error(`unsupported CDN action: ${action}`);
         }
 
+        if (action === "prune") options = booleanOptions(options, ["apply", "yes"]);
         await hexo.load();
         const config = getCdnImageConfig(hexo);
         if (!config.enabled) {

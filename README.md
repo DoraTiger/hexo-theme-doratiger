@@ -28,10 +28,10 @@ git submodule update --init --recursive
 
 #### 3. 配置渲染依赖
 
-博客网页由 `pug` 构建，需要添加渲染引擎 `hexo-renderer-pug` 到博客依赖中。
+主题使用 Pug 模板和 Stylus 样式。在博客根目录安装这两个渲染器。
 
 ```bash
-npm i hexo-renderer-pug --registry https://registry.npmmirror.com/
+npm install hexo-renderer-pug hexo-renderer-stylus
 ```
 
 #### 4. 指定主题
@@ -41,7 +41,7 @@ npm i hexo-renderer-pug --registry https://registry.npmmirror.com/
 ```yaml
 theme: hexo-theme-doratiger # 指定主题
 
-language: zh-CN # 指定语言
+language: zh-Hans # 简体中文
 ```
 
 执行主题初始化命令，自动生成主题配置文件：
@@ -50,7 +50,7 @@ language: zh-CN # 指定语言
 hexo themeinit
 ```
 
-默认会生成博客根目录配置文件 `_config.hexo-theme-doratiger.yml`。
+Hexo 5 及以上版本默认生成博客根目录配置文件 `_config.hexo-theme-doratiger.yml`。
 
 如需同时生成旧版兼容配置（`source/_data/doratiger_config.yml`），可使用：
 
@@ -66,12 +66,13 @@ hexo themeinit --legacy
 hexo new page about
 ```
 
-创建成功后，编辑博客目录下 `/source/about/index.md`，添加 `layout` 属性，移除 `data` 属性，修改完成后内容如下。
+编辑博客的 `source/about/index.md`，在 Front Matter 中指定页面类型和布局，然后写入正文。
 
 ```markdown
 ---
 title: about
-layout：about
+type: about
+layout: about
 ---
 
 关于页正文内容。
@@ -79,7 +80,7 @@ layout：about
 
 ## 更新主题
 
-Algolia 索引 ID 已改为稳定的文章源路径摘要。升级后请完整重建索引一次，以移除旧 ID；随后重复 `--clean false` 不再因临时数据库变化而新增重复记录。源文件移动或删除仍需完整重建。
+如果升级前已使用旧版 Algolia 索引，请运行一次 `hexo algolia`，清除旧记录并重建索引。
 
 **方式一：源码更新**
 
@@ -98,7 +99,7 @@ git submodule update --remote
 
 ## 功能配置
 
-请参考 [功能配置](./docs/CONFIG.md)。
+按主题默认配置的顺序查阅[中文配置指南](./docs/CONFIG.md)或[英文配置指南](./docs/CONFIG_en.md)。
 
 ## 主题已经准备好的功能
 
@@ -106,38 +107,26 @@ git submodule update --remote
 
 | 功能 | 主题如何提供 | 默认状态 | 需要额外准备时 |
 | --- | --- | --- | --- |
-| Algolia 搜索 | `hexo algolia` 索引管理命令 + 前端搜索组件 | 关闭 | 运行索引管理命令时安装 `algoliasearch` |
+| Algolia 搜索 | `hexo algolia` 索引管理命令 + 前端搜索组件 | 关闭 | 在博客根目录安装 `algoliasearch`，用于管理或预览索引 |
 | 本地搜索 | `doratiger_local_search` 生成器 + 浏览器端搜索 | 关闭 | 无 |
 | Sitemap | `doratiger_sitemap` 生成器，可输出 XML 和 TXT | 开启 | 无 |
 | Canonical | 默认自引用，支持首选站点和文章级覆盖，联动 sitemap/robots | 开启 | 无 |
 | 文章加密 | 构建期 AES-256-GCM + PBKDF2 过滤器 | 关闭 | 无 |
-| 正文图片 CDN | `hexo cdn sync/check/prune` + 构建期 URL 改写 | 关闭 | 无（七牛通过 HTTP API 调用） |
-| 多目标构建、预览与发布 | `hexo multi-generate/multi-server/multi-push/multi-deploy`，共用目标配置 | 关闭 | 预览需要 `hexo-server`；Git 发布需要系统 Git 与仓库权限 |
-| Markdown 阅读版 | `hexo generate` 生成公开文章的 `.md` 文件及 `llms.txt` 目录 | 关闭 | 无 |
+| 正文图片 CDN | `hexo cdn sync/check/prune` + 构建期 URL 改写 | 关闭 | 七牛存储空间、CDN 域名和访问密钥 |
+| 多目标构建、预览与发布 | `hexo multi-generate/multi-server/multi-push/multi-deploy`，共用目标配置 | 关闭 | 预览需要 `hexo-server`，目标构建和 Git 发布需要系统 Git，发布还需目标仓库的写权限 |
+| Markdown 阅读版 | `hexo generate` 生成公开文章的 `.md` 文件及列出对应链接的 `llms.txt` | 关闭 | 无 |
 
-Canonical 独立于 multi：公共主题配置的 `canonical.base_url` 留空时自引用，指定首选站点时映射对应页面；Front Matter `canonical` 支持完整地址或 `false`。文章 JSON-LD 跟随规范地址，访问链接不变。Sitemap 仅推荐自引用页面，没有有效条目时不输出文件，robots 声明与 XML/TXT 实际计划一致。变更后请清理构建与部署中的旧 sitemap，避免重复 canonical 插件；详见[配置说明](docs/CONFIG.md)。
+多个域名发布相同内容时，可在 `canonical.base_url` 填写希望搜索引擎收录的主站地址。留空时，每页使用本站地址。单篇文章可以通过 Front Matter 的 `canonical` 指定规范网址。
 
-多目标功能在 Hexo 根目录的主题主配置 `_config.hexo-theme-doratiger.yml` 中设置 `multi_deploy`，统一管理目标、子配置路径和全部 `publish` 参数。子配置只通过 `site`、`theme` 覆盖域名、评论等个性化字段，未填写的字段继承公共配置；不要在子配置中配置 `multi_deploy` 或发布参数。
+在博客根目录的 `_config.hexo-theme-doratiger.yml` 中配置 `multi_deploy` 和每个目标的发布参数。目标文件用 `site` 和 `theme` 覆盖域名、评论等差异，其余字段继承公共配置。需要原样发布 `source` 下的独立页面时，使用 Hexo 的 `skip_render`。[独立页面与静态文件](./docs/CONFIG.md#独立页面与静态文件)
 
-多目标 Git 发布支持按目标设置提交信息、作者与 HTTPS 令牌环境变量引用。默认普通推送；`multi-push --force` 可显式强推并接管分支，可能覆盖远端提交。详见配置文档中的安全说明。
+用 `hexo multi-server <目标> --port 4003` 在本机预览。加上 `--static` 可查看该目标最近一次构建的产物。Git 默认普通推送，`hexo multi-push <目标> --force` 可能覆盖远端提交。发布到 GitHub Pages 时，可开启 `publish.pages.enable` 生成 `.nojekyll`，并通过 `publish.pages.cname` 指定自定义域名。
 
-GitHub Pages 可按目标开启 `publish.pages.enable`，在产物中生成 `.nojekyll`；可选 `publish.pages.cname` 生成域名文件。源文件冲突会报错，不修改公共内容或远程 Pages 设置，命令仍使用 `multi-*`。
+`hexo multi-history <目标>` 可查看该目标的本地发布记录。用 `hexo multi-clean <目标>` 预览待清理的产物和记录，确认后加 `--apply --yes` 执行删除。Git 发布失败时，在原命令后加 `--debug` 查看出错的步骤。
 
-Algolia 可用 `hexo algolia --target github --dry-run` 检查目标索引；去掉 `--dry-run` 才更新远端。命令重新构建隔离文章数据，不复用公共数据库；目标显式索引与 `ALGOLIA_INDEX_NAME` 冲突时拒绝运行。Sitemap、本地搜索及前端配置自动随目标构建，无需额外命令。
+`hexo algolia --target github --dry-run` 预览名为 `github` 的目标索引，`hexo algolia --all --dry-run` 预览全部目标。去掉 `--dry-run` 即可更新对应的远端索引。
 
-`hexo algolia --all --dry-run` 检查全部已配置目标，去掉 `--dry-run` 则逐个更新索引；`--all` 与 `--target` 互斥，遇错即停，不回滚此前更新。不指定两者仍使用公共配置。
-
-`multi-history` 查看自动保存的本地发布记录；`multi-clean` 按目标保留最近构建和记录，默认只预览，实际删除需要 `--apply --yes`。两者不检查正式网站状态。
-
-Git 发布失败时，可加 `--debug` 查看白名单化的操作名、退出码、耗时和错误分类；不输出原始 Git 错误中的凭据或安全规则放行链接。
-
-`multi-generate` 的分支校验及 Git 发布需要系统 Git；缺失时提示 `MULTI_GIT_MISSING`，请安装并确认 `git --version` 可执行。普通构建、multi 预览、历史查询和清理不因缺少 Git 而受阻。
-
-多目标构建也包含 `source` 中的独立页面与静态文件；原样发布小工具等内容可使用 Hexo 的 `skip_render`，无需新增主题开关。规则可放在公共站点配置或目标的 `site` 下，详见[独立页面与静态文件](./docs/CONFIG.md#独立页面与静态文件)。
-
-`hexo multi-server <目标> --port 4003` 在独立临时目录预览；源文件或配置变化后重启 Hexo，刷新浏览器即可查看。加 `--static` 只预览该目标已生成且通过校验的最新产物，不重建或推送。默认仅监听本机。
-
-需要通过 `hexo algolia` 写入 Algolia 索引时，在**博客根目录**安装 SDK：
+使用 `hexo algolia` 检查或更新索引前，在博客根目录安装 SDK。
 
 ```bash
 npm install algoliasearch

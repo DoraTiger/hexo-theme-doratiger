@@ -1,5 +1,5 @@
 #post-recent
-  each post in page.posts
+  each post in (page.posts.data || page.posts)
     - var link = post.link || post.path
     .post-item
       .post-item-header

@@ -80,6 +80,8 @@ footer:
     site_uv: "Total visitors: {}"
     site_pv: "Total visits: {}"
     page_pv: "Total page views: {}"
+    page_uv: "Page visitors: {}"
+    local: "This browser"
 
 post:
   menu: "Post"
@@ -88,7 +90,7 @@ post:
   modified: "Updated on"
   posted: "Posted on"
   untitled: "Untitled"
-  reading_time: "%d words · about %d min"
+  reading_time: "%d characters · about %d min"
   ai:
     label: "AI-assisted"
     title: "AI assistance disclosure"
@@ -155,12 +157,13 @@ terms:
   intellectual_property:
     title: "3. Intellectual Property"
     before_license: "Original content on this site is licensed under"
-    after_license: ". You may share and adapt the work, subject to attribution, non-commercial use, and share-alike terms."
+    after_license: "."
   disclaimer:
     title: "4. Disclaimer"
     description: "Content on this site is for reference only and carries no warranty. You are responsible for any consequences of using it."
   privacy:
     title: "5. Privacy"
+    summary: "This site respects your privacy."
     before_link: "This site values your privacy. For details, please see the "
     after_link: "."
   contact:

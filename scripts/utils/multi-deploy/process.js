@@ -1,6 +1,7 @@
 'use strict';
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const { stripVTControlCharacters } = require('node:util');
 const { fail } = require('./errors');
 const { summarize } = require('./diagnostics');
 
@@ -60,4 +61,8 @@ async function git(args, cwd, identity = {}) {
     }
     return result.stdout;
 }
-module.exports = { run, git };
+// Hexo can log a rendering error and still exit with status 0.
+function hasHexoError(output) {
+    return /^(?:\d\d:\d\d:\d\d\.\d{3} )?(?:ERROR|FATAL) /m.test(stripVTControlCharacters(output));
+}
+module.exports = { run, git, hasHexoError };

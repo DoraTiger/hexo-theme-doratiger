@@ -1,4 +1,5 @@
 'use strict';
+const { booleanOptions } = require('../../utils/args');
 const fs = require('node:fs');
 const path = require('node:path');
 const { resolve } = require('../../utils/multi-deploy/config');
@@ -8,6 +9,7 @@ const { inventory, apply } = require('../../utils/multi-deploy/cleanup');
 const { fail, describe, translate } = require('../../utils/multi-deploy/errors');
 
 module.exports = async (hexo, action, args = {}) => {
+    args = booleanOptions(args, ['all', 'apply', 'yes', 'json', 'force', ['dry-run', 'dryRun'], ['draft', 'drafts']]);
     let release;
     try {
         if (args.force || (action === 'history' && (args.apply || args.yes)) || (action === 'clean' && (args.limit || args.json))) fail('TARGET');

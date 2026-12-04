@@ -17,7 +17,7 @@ const run = (bin, args, cwd = site) => {
 };
 const git = (args, cwd = site) => { const r = run('git', args, cwd); assert.equal(r.status, 0, r.output); return r.stdout; };
 const cli = (...args) => run(process.execPath, [path.join(host, 'node_modules/hexo/bin/hexo'), ...args]);
-const ok = r => { assert.equal(r.status, 0, r.output); assert.doesNotMatch(r.output, /(?:ERROR|FATAL)/); return r; };
+const ok = r => { assert.equal(r.status, 0, r.output); assert.doesNotMatch(r.output, /^(?:ERROR|FATAL) /m); return r; };
 const fails = (r, code) => { assert.notEqual(r.status, 0, r.output); assert.match(r.output, new RegExp(code)); };
 const themeConfig = {
     resource: { enable_cdn: false }, statistics: { enable: false },
@@ -42,6 +42,10 @@ try {
     assert.match(ok(cli('--help')).output, /multi-generate/, 'commands must be registered before enable check');
     fails(cli('multi-generate', 'cn'), 'MULTI_DISABLED');
     assert.equal(fs.existsSync(path.join(site, 'plugins/multi_deploy')), false);
+    write('source/downloads/ERROR-reference.log', 'Error catalog');
+    env.GIT_CONFIG_GLOBAL = path.join(root, 'gitconfig');
+    fs.writeFileSync(path.join(root, 'ignore'), '*.log\n');
+    git(['config', '--file', env.GIT_CONFIG_GLOBAL, 'core.excludesFile', path.join(root, 'ignore')]);
     themeConfig.multi_deploy.enable = true;
     themeConfig.multi_deploy.cleanup = { keep_builds: 1, keep_records: 2 };
     Object.assign(themeConfig.multi_deploy.targets.cn.publish, {
@@ -62,12 +66,14 @@ try {
     delete themeConfig.multi_deploy.work_dir;
     write('_config.hexo-theme-doratiger.yml', themeConfig);
     ok(cli('multi-generate', '--all', '--dry-run'));
+    assert.match(ok(cli('multi-generate', 'cn', '--all=false', '--dry-run')).output, /cn: dry-run/);
     assert.equal(fs.existsSync(path.join(site, 'plugins/multi_deploy')), false, 'dry run must not write');
     assert.deepEqual(JSON.parse(ok(cli('multi-history', 'cn', '--json', '--silent')).stdout), []);
+    assert.equal(ok(cli('multi-history', 'cn', '--json=false', '--silent')).stdout, 'No local publication records.');
     ok(cli('multi-clean', '--all'));
     assert.equal(fs.existsSync(path.join(site, 'plugins/multi_deploy')), false, 'maintenance reads must not create state');
     for (const n of ['cn', 'global']) git(['init', '--bare', path.join(root, `${n}.git`)]);
-    ok(cli('multi-deploy', '--all'));
+    ok(cli('multi-deploy', '--all=true', '--dry-run=false'));
     const remote = (n, ...args) => git(['--git-dir', path.join(root, `${n}.git`), ...args]);
     assert.equal(remote('cn', 'show', '-s', '--format=%s|%an|%ae|%cn|%ce', 'pages'), 'Deploy CN articles|CN Publisher|cn@example.test|CN Publisher|cn@example.test');
     assert.equal(remote('global', 'show', '-s', '--format=%an|%ae', 'pages'), 'Fixture|fixture@example.test');
@@ -82,6 +88,7 @@ try {
     assert.doesNotMatch(cn, /class="header-left-menu-list-item/); assert.match(global, /class="header-left-menu-list-item/);
     assert.match(cn, /Same article/); assert.match(global, /Same article/);
     const files = remote('cn', 'ls-tree', '-r', '--name-only', 'pages');
+    assert.equal(remote('cn', 'show', 'pages:downloads/ERROR-reference.log'), 'Error catalog');
     assert.doesNotMatch(files, /private|build.json|_config|\.env/);
     assert.doesNotMatch(remote('cn', 'grep', '-I', '-n', '.', 'pages', '--', '*.html'), /PRIVATE-CONFIG-SENTINEL/);
     const sha = remote('cn', 'rev-parse', 'pages');
@@ -188,6 +195,7 @@ exec "$MULTI_REAL_GIT" "$@"
     git(['push', 'origin', 'HEAD:pages'], clone);
     const unmanaged = remote('cn', 'rev-parse', 'pages');
     fails(cli('multi-push', 'cn'), 'MULTI_OWNERSHIP');
+    fails(cli('multi-push', 'cn', '--force=false'), 'MULTI_OWNERSHIP');
     assert.equal(remote('cn', 'rev-parse', 'pages'), unmanaged);
     ok(cli('multi-push', 'cn', '--force', '--dry-run'));
     assert.equal(remote('cn', 'rev-parse', 'pages'), unmanaged);
@@ -273,6 +281,11 @@ exec "$MULTI_REAL_GIT" "$@"
     fs.writeFileSync(path.join(site, 'doratiger_config.cn.yml'), profile);
     const beforeClean = fs.readdirSync(path.join(state, 'runs')).sort();
     ok(cli('multi-clean', 'cn'));
+    const preview = ok(cli('multi-clean', 'cn', '--apply=false', '--yes=false'));
+    assert.match(preview.output, /Preview only: items and bytes to remove: [1-9]\d*/);
+    fails(cli('multi-clean', 'cn', '--apply', '--yes=false'), 'MULTI_CONFIRM');
+    assert.notEqual(cli('multi-clean', 'cn', '--apply=typo', '--yes').status, 0);
+    assert.deepEqual(history('cn'), beforeHistory, 'preview and unconfirmed deletion must retain all records');
     assert.deepEqual(fs.readdirSync(path.join(state, 'runs')).sort(), beforeClean);
     fails(cli('multi-clean', 'cn', '--apply'), 'MULTI_CONFIRM');
     fails(cli('multi-clean', 'cn', '--force'), 'MULTI_TARGET');
@@ -287,7 +300,7 @@ exec "$MULTI_REAL_GIT" "$@"
     fs.unlinkSync(path.join(state, 'git/cn/attempt-escape'));
     const refs = ['cn', 'global'].map(n => remote(n, 'rev-parse', 'pages'));
     const globalHistory = history('global');
-    ok(cli('multi-clean', 'cn', '--apply', '--yes'));
+    ok(cli('multi-clean', 'cn', '--apply=true', '--yes=true', '--no-dry-run'));
     assert.equal(history('cn').length, 2);
     assert.deepEqual(history('global'), globalHistory, 'single-target cleanup must preserve other histories');
     assert.ok(fs.existsSync(path.join(state, globalPointer.directory, 'artifact/index.html')));

@@ -57,6 +57,8 @@ function createQiniuProvider(config, transport = { request }) {
             path: requestPath,
             headers: { authorization: `QBox ${config.accessKey}:${signature}` },
         });
+        // Kodo returns 612 when a previous prune already deleted this object.
+        if (response.statusCode === 612) return;
         if (response.statusCode < 200 || response.statusCode >= 300) {
             throw new Error(`Qiniu delete failed for ${objectKey} (${response.statusCode})`);
         }

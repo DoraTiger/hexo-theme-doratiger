@@ -1,12 +1,17 @@
 
-- let enableToc = theme.sidebar.toc?.enable || false
-- let showToc =  enableToc && is_post()
+-
+  const showToc = theme.sidebar.toc?.enable && is_post()
+  const social_links = theme.sidebar.social?.enable && theme.sidebar.social.item
+  const friend_links = theme.sidebar.friendlink?.enable && theme.sidebar.friendlink.item
+  const showInfo = theme.sidebar.info.enable || social_links?.length || friend_links?.length
 
-if showToc
+if showToc && showInfo
   - const tocMenu = _p('sidebar.toc.menu')
   - const infoMenu = _p('sidebar.info.menu')
   #sidebar-menu
     button#sidebar-menu-switch.sidebar-menu-item(type='button' aria-controls='sidebar-info sidebar-toc' aria-pressed='true' data-toc-label=tocMenu data-info-label=infoMenu)
       span= tocMenu
+if showToc
   include ./sidebar/toc.pug
-include ./sidebar/info.pug
+if showInfo
+  include ./sidebar/info.pug

@@ -53,7 +53,7 @@ hexo.on("generateBefore", () => {
  * 监听 Hexo 的 "generateAfter" 事件，该事件在生成器完成后触发。
  * 可用于对生成的静态文件进行后续处理，如压缩、缓存清理或分析。
  */
-hexo.on("generateAfter", () => {
+hexo.once("generateAfter", () => {
     require("./lib/hello.js")(hexo);
 });
 

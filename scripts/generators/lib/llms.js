@@ -36,7 +36,12 @@ function fencedCode(node, language) {
 }
 
 function block(node) {
-    if (node.name === 'p') return node.children.map(inline).join('');
+    if (node.name === 'p') {
+        // Keep literal paragraph text from becoming a heading, list or code fence.
+        return node.children.map(inline).join('')
+            .replace(/^( {0,3})([#+=>~-])/gm, '$1\\$2')
+            .replace(/^( {0,3}\d{1,9})([.)])(?=\s|$)/gm, '$1\\$2');
+    }
     if (/^h[1-6]$/.test(node.name)) return '#'.repeat(Number(node.name[1])) + ' ' + node.children.map(inline).join('');
     if (node.name === 'pre') {
         // Theme highlighting puts copy controls and line numbers alongside <code>.

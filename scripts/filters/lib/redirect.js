@@ -79,7 +79,7 @@ module.exports = function (hexo, data) {
                 .replace(/\s+target=["'][^"']*["']/gi, "")
                 .replace(/\s+rel=["'][^"']*["']/gi, "");
 
-            return `<a ${pre}href="${url}"${cleanPost} class="external-link" data-redirect="${encodeURIComponent(url)}">`;
+            return `<a ${pre}href="${url}"${cleanPost} class="external-link" data-redirect>`;
         }
     );
 

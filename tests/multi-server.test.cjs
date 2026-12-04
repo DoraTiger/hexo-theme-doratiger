@@ -216,7 +216,7 @@ const themeConfig = {
         console.log('PASS registration, option validation, no implicit static generation');
 
         // A preview without publish settings and one with a missing Git token both work.
-        const global = launch(['multi-server', 'global', '--port', String(p1)]);
+        const global = launch(['multi-server', 'global', '--static=false', '--port', String(p1)]);
         const cn = launch(['multi-server', 'cn', '--port', String(p2), '--ip', '127.0.0.1']);
         const [globalPage, cnPage] = await Promise.all([
             page(global, p1, '/review/', r => r.status === 200 && r.body.includes('ARTICLE-VERSION-ONE'), 'global live preview startup', 30000),

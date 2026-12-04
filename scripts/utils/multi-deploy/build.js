@@ -4,7 +4,7 @@ const path = require('node:path');
 const { copy, json, read, tree, digest, inside, noLinks } = require('./files');
 const { fingerprint } = require('./workspace');
 const { fail } = require('./errors');
-const { run } = require('./process');
+const { run, hasHexoError } = require('./process');
 const { prepare } = require('./site');
 const pages = require('./pages');
 
@@ -12,10 +12,10 @@ async function build(plan, target, snapshot) {
     const { root, site, config, cli, env } = prepare(plan, target, snapshot);
     for (const command of ['clean', 'generate']) {
         let result; try { result = await run(process.execPath, [cli, command], site, env); } catch { fail('BUILD'); }
-        if (result.status !== 0 || /\b(?:ERROR|FATAL)\b/.test(result.output)) fail('BUILD');
+        if (result.status !== 0 || hasHexoError(result.output)) fail('BUILD');
     }
     const output = path.join(site, 'public');
-    if (!fs.existsSync(path.join(output, 'index.html'))) fail('BUILD');
+    if (!fs.existsSync(path.join(output, config.index_generator?.path || '', 'index.html'))) fail('BUILD');
     pages.apply(output, path.join(site, 'source'), target.publish?.pages);
     const files = tree(output);
     if (!files.length) fail('BUILD');

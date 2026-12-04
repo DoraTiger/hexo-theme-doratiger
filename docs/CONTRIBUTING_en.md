@@ -2,7 +2,7 @@
 
 [简体中文](./CONTRIBUTING.md) | [English](./CONTRIBUTING_en.md)
 
-Thank you for your interest in Hexo Theme DoraTiger. Read the [design documentation](./DESIGN.md) and [configuration guide](./CONFIG.md) before reporting an issue or submitting code.
+Thank you for your interest in Hexo Theme DoraTiger. Read the [design documentation](./DESIGN.md) and [configuration guide](./CONFIG_en.md) before reporting an issue or submitting code.
 
 ## Reporting Issues
 
@@ -15,11 +15,11 @@ Include as much of the following information as possible:
 - Relevant browser console or Hexo build errors
 - Screenshots when necessary, with tokens, internal addresses, user paths, and other sensitive data removed
 
-Confirm that the issue belongs to the theme rather than article Markdown, host-site scripts, or a third-party service. Never publish private repository URLs, API keys, comment-service secrets, or deployment credentials in an issue.
+If the issue depends on specific Markdown, a site script, or a third-party service, include that detail in the reproduction steps. Remove private repository URLs, API keys, comment-service secrets, and deployment credentials before posting.
 
 ## Suggesting Features
 
-Describe the use case, expected behavior, alternatives, and compatibility impact. The theme favors configuration-driven, integrated features, but avoids adding a permanent maintenance surface for speculative use cases.
+Describe the use case, expected behavior, alternatives, and compatibility impact.
 
 For changes to configuration, page structure, or public behavior, consider:
 
@@ -39,7 +39,7 @@ For changes to configuration, page structure, or public behavior, consider:
 
 ## Code Style
 
-Follow the existing code and `.editorconfig`; do not impose a style guide for an unrelated technology stack.
+Follow the existing code and `.editorconfig`.
 
 - Use 4-space indentation for JavaScript and 2 spaces for Pug, Stylus, and YAML.
 - `source/js/` contains browser ES Modules and uses `import` / `export`.
@@ -55,7 +55,7 @@ See the [design documentation](./DESIGN.md) for the complete architectural const
 
 | Change | Files to update |
 |--------|-----------------|
-| Configuration key or default | `_config.yml`, `docs/CONFIG.md` |
+| Configuration key or default | `_config.yml`, `docs/CONFIG.md`, `docs/CONFIG_en.md` |
 | User-visible copy | `languages/zh-Hans.yml`, `zh-Hant.yml`, `en.yml` |
 | Architecture or development rule | `docs/DESIGN.md`, and `AGENTS.md` when needed |
 | User workflow | `README.md`, `README_en.md` |
@@ -63,14 +63,14 @@ See the [design documentation](./DESIGN.md) for the complete architectural const
 
 ## Verification
 
-The theme does not maintain the host project's dependency manifest. From a Hexo project that enables the theme, run:
+Run a clean build from the root of a Hexo site that uses the theme.
 
 ```bash
 npm run clean
 npm run build
 ```
 
-Do not use an old `db.json` or generated `public/` directory as a substitute for a clean build. Use the [verification matrix](./DESIGN.md#10-验证矩阵) to select affected pages and configuration combinations.
+After the build, use the [verification matrix](./DESIGN.md#11-验证矩阵) to check the affected pages and configuration combinations.
 
 For `hexo algolia`, confirm that the host project has `algoliasearch` installed. For `hexo cdn`, cover `check`, idempotent `sync`, and the guarded `prune` flow described in the configuration guide.
 

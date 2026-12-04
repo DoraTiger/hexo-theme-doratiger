@@ -80,12 +80,7 @@ article#post
         if aiDeclaration
           include post/ai-declaration.pug
 
-    // 评论
-    -
-      let enableComment = theme.comment.enable && (page.comments !== false)
-    if(enableComment)
-      .post-item-comment
-        #comment-container
+    include comments.pug
 
     // 赞赏/打赏
     -

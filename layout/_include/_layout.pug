@@ -32,4 +32,5 @@ html(lang=config.language data-appearance=(theme.style && theme.style.appearance
       footer#footer-wrapper
         include footer.pug
 
-    include search.pug
+    if theme.search.enable
+      include search.pug

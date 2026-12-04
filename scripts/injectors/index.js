@@ -33,7 +33,6 @@ module.exports = (hexo) => {
             inject_content.push(
                 require("./lib/injector-resource.js")(hexo, "script")
             );
-            inject_content.push(require("./lib/injector-comments.js")(hexo));
             return inject_content.join("\n");
         },
         "default"
