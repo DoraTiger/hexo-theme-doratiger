@@ -37,7 +37,9 @@ async function git(args, cwd, identity = {}) {
     let result;
     const started = Date.now();
     try {
-        const env = { ...process.env, ...identity, GIT_TERMINAL_PROMPT: '0' };
+        // Publication supplies a complete new tree. Missing old blobs must not
+        // trigger implicit fetches (or recursive fetches in partial repositories).
+        const env = { ...process.env, ...identity, GIT_TERMINAL_PROMPT: '0', GIT_NO_LAZY_FETCH: '1' };
         // Hooks/CI may export repository selectors. Keep auth/author variables,
         // but do not let an inherited index or worktree escape our dedicated cwd.
         for (const key of Object.keys(env)) if (/^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|PREFIX|CONFIG|CONFIG_PARAMETERS|CONFIG_COUNT|CONFIG_KEY_\d+|CONFIG_VALUE_\d+)$/.test(key)) delete env[key];

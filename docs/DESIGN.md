@@ -24,7 +24,7 @@ Git 错误诊断由 `diagnostics.js` 单独分类，`process.js` 仅附带白名
 
 `multi-generate/multi-push/multi-deploy` 在 console 埋点无条件注册，执行时检查公共主题配置。Hexo 根目录的主题主配置 `_config.hexo-theme-doratiger.yml` 统一管理 `multi_deploy` 开关、运行参数、目标注册和全部 `publish` 参数；主题仓库的 `_config.yml` 提供默认模板。目标子配置只含 `site` 与 `theme`，仅负责个性化覆盖，不承载发布参数，也不能重定义 `multi_deploy`。前者用于隔离目录中的有效站点配置，后者通过私有构建上下文进入既有 `ready` 提前合并路径，优先级高于公共 `theme_config`；未填写字段继承公共配置，对象递归合并、数组替换、`false` 生效。普通构建不加载目标文件。
 
-`scripts/utils/multi-deploy/` 按配置校验、文件边界、输入快照、构建记录、子进程调用拆分；`publishers/git.js` 仅接收已经验证的产物，`git-auth.js` 单独处理环境变量令牌和 HTTPS 认证。运行状态保存在宿主的 `plugins/multi_deploy`。每个目标在独立工作目录启动 Hexo CLI，拥有各自的配置、路由和文章数据。Git 以 `blob:none` 获取上一版提交和目录，通过 symbolic-ref/update-ref 建立父提交关系，再从空索引暂存完整产物；不检出旧文件，静默提交避免差异统计触发旧 blob 下载。服务器不支持过滤时沿用完整对象获取。Git 使用专属目录及显式分支，默认拒绝未知归属和非快进，不复用普通 deployer 的缓存。只有 `multi-push --force` 允许接管及强推，过期或篡改产物始终拒绝。提交信息可配置，内部 trailer 固定追加；姓名和邮箱按目标覆盖，不修改全局 Git。
+`scripts/utils/multi-deploy/` 按配置校验、文件边界、输入快照、构建记录、子进程调用拆分；`publishers/git.js` 仅接收已经验证的产物，`git-auth.js` 单独处理环境变量令牌和 HTTPS 认证。运行状态保存在宿主的 `plugins/multi_deploy`。每个目标在独立工作目录启动 Hexo CLI，拥有各自的配置、路由和文章数据。Git 以 `blob:none` 获取上一版提交和目录，通过 symbolic-ref/update-ref 建立父提交关系，再从空索引暂存完整产物；不检出旧文件，静默提交避免差异统计访问旧 blob。发布子进程设置 `GIT_NO_LAZY_FETCH=1`，需要缺失对象时直接报错，不隐式发起补取。服务器不支持过滤时沿用完整对象获取。Git 使用专属目录及显式分支，默认拒绝未知归属和非快进，不复用普通 deployer 的缓存。只有 `multi-push --force` 允许接管及强推，过期或篡改产物始终拒绝。提交信息可配置，内部 trailer 固定追加；姓名和邮箱按目标覆盖，不修改全局 Git。
 
 `multi-server` 通过独立 console 入口调用 `server.js` 管理会话，`server-process.js` 管理长驻 Hexo CLI 子进程；`site.js` 为构建和预览共用的配置准备模块。配置重载复用 `themeConfig.js` 的合并函数，不另建优先级体系。默认模式轮询输入元数据，变更后从新快照重启，避免热更新遗漏配置、模板和已删除文章；真正复制时仍验证内容摘要。`server-snapshot.js` 为每次尝试分配独立私有目录，连续保存引发的快照竞态可重试，未完成副本立即回收，不移除仍在服务的旧副本；配置和渲染错误仍终止。预览位于系统私有临时目录，与发布工作目录分离，不占用长期发布锁。静态模式在短期锁内校验并复制最新产物，之后只服务副本，不更新 latest 或历史。
 

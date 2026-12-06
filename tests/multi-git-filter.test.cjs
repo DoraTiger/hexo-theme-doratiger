@@ -41,6 +41,8 @@ const { tree, digest } = require('../scripts/utils/multi-deploy/files');
         const attempts = path.join(work, 'git', 'test');
         const checkout = path.join(attempts, fs.readdirSync(attempts)[0]);
         assert.ok(git(checkout, 'rev-list', '--objects', '--missing=print', 'HEAD').split('\n').includes(`?${blob}`), 'removed blob must not be downloaded, including during commit and push');
+        await assert.rejects(require('../scripts/utils/multi-deploy/process').git(['show', `${parent}:removed.bin`], checkout), /MULTI_GIT/, 'unexpected access to an old blob must fail rather than fetch it');
+        assert.ok(git(checkout, 'rev-list', '--objects', '--missing=print', 'HEAD').split('\n').includes(`?${blob}`));
         assert.equal((await publish(target, record, work)).status, 'unchanged');
         console.log('PASS: filtered publication preserves history and deletions without fetching old blobs.');
     } finally { fs.rmSync(root, { recursive: true, force: true }); }
