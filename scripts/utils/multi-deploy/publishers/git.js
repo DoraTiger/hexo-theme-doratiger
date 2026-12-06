@@ -34,11 +34,14 @@ async function publish(target, artifact, work, { force = false, progress = () =>
     const found = await remote(['ls-remote', '--refs', repo, ref]);
     let owned = false;
     if (found) {
-        await remote(['fetch', '--depth=1', '--no-tags', repo, ref]);
+        await remote(['fetch', '--depth=1', '--filter=blob:none', '--no-tags', repo, ref]);
         const message = await git(['show', '-s', '--format=%B', 'FETCH_HEAD'], directory);
         owned = message.split('\n').includes(`Doratiger-Target: ${target.name}`);
         if (!owned && !force) fail('OWNERSHIP');
-        await git(['checkout', '-b', 'publication', 'FETCH_HEAD'], directory);
+        // The artifact supplies the entire next tree. Keep the parent commit,
+        // but do not download/check out old blobs only to delete them again.
+        await git(['symbolic-ref', 'HEAD', 'refs/heads/publication'], directory);
+        await git(['update-ref', 'HEAD', 'FETCH_HEAD'], directory);
     } else await git(['checkout', '--orphan', 'publication'], directory);
     // This fresh attempt directory is owned solely by the publisher. Never
     // operate on the user's source checkout or ordinary .deploy_git directory.
@@ -48,7 +51,8 @@ async function publish(target, artifact, work, { force = false, progress = () =>
     await git(['add', '--force', '--all', '--', '.'], directory);
     const nextTree = await git(['write-tree'], directory);
     if (owned && nextTree === await git(['rev-parse', 'HEAD^{tree}'], directory)) return { status: 'unchanged', commit: await git(['rev-parse', 'HEAD'], directory) };
-    await git(['commit', '--allow-empty', '-m', `${target.publish.message || `Publish ${target.name}`}\n\nDoratiger-Target: ${target.name}\nDoratiger-Artifact: ${artifact.treeHash}`], directory, target.identity);
+    // Avoid diffstat/rename analysis fetching missing blobs from the old tree.
+    await git(['commit', '--quiet', '--allow-empty', '-m', `${target.publish.message || `Publish ${target.name}`}\n\nDoratiger-Target: ${target.name}\nDoratiger-Artifact: ${artifact.treeHash}`], directory, target.identity);
     const commit = await git(['rev-parse', 'HEAD'], directory);
     progress({ phase: 'push', commit });
     await remote(['push', ...(force ? ['--force'] : []), repo, `HEAD:${ref}`]);

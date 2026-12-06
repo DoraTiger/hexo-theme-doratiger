@@ -1160,6 +1160,7 @@ theme:
 - `site`：覆盖公共 `_config.yml` 的站点字段。保留字段为 `theme_config`、`theme`、`deploy`、`source_dir`、`public_dir`、`code_dir`、`i18n_dir`，即使值与公共配置相同也不能在这里重复填写。将主题差异写入 `theme`。合并后的站点配置须关闭 `render_drafts`。
 - `theme` 覆盖公共主题配置及站点的 `theme_config`。嵌套对象逐项合并，目标数组整体替换公共数组。`multi_deploy` 始终写在公共主题配置里。
 - 目标名称：使用小写字母开头，可含小写字母、数字、`_`、`-`，最长 48 个字符；`input` 是内部快照保留名称，不可作为目标。
+- Git 发布会请求 `blob:none` 过滤，避免下载将被新产物替换的旧文件。自管 Git 服务可在目标裸仓库启用 `uploadpack.allowFilter=true`；未启用过滤的服务仍可发布，但会下载旧文件对象。
 - `work_dir`：默认 `<Hexo 根目录>/plugins/multi_deploy`，保存输入副本、产物、记录和发布缓存。该目录必须位于 Hexo 根目录内，可按需加入宿主仓库的 `.gitignore`。不可与 source、主题、public、scripts、scaffolds、node_modules 或 `.git` 目录重叠，避免运行数据被再次收进构建输入。
 - `fingerprint_env`：影响渲染的环境变量名称列表；仅计入摘要，不保存变量明文。未声明的环境或实时远程数据不保证可复现。
 - `publish`：仅用于开发预览或目标 Algolia 索引的目标可省略；构建/发布目标需配置，仅 `type: git`，`repo` 与 `branch` 必填；支持本地仓库的绝对路径、SSH、HTTPS，不允许 URL 内嵌凭据。不修改全局 Git 配置。

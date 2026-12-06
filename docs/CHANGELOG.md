@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 多目标 Git 发布不再检出随后会被替换的旧站文件。支持过滤获取的远端只传输提交和目录对象，仍保留发布历史、归属校验和快进保护。
+- Multi-target Git publishing no longer checks out old site files before replacing them. Remotes that support filtered fetches transfer only commits and trees; publication history, ownership checks and fast-forward protection remain in place.
+
 - 主题命令现在识别显式传入的 `false`。原先用数字设置布尔选项的脚本，请改用 `true` 或 `false`。
 - Theme commands now recognize an explicit `false` value. If your scripts use numbers for boolean options, replace them with `true` or `false`.
 
