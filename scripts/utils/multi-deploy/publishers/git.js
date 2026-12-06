@@ -55,7 +55,9 @@ async function publish(target, artifact, work, { force = false, progress = () =>
     await git(['commit', '--quiet', '--allow-empty', '-m', `${target.publish.message || `Publish ${target.name}`}\n\nDoratiger-Target: ${target.name}\nDoratiger-Artifact: ${artifact.treeHash}`], directory, target.identity);
     const commit = await git(['rev-parse', 'HEAD'], directory);
     progress({ phase: 'push', commit });
-    await remote(['push', ...(force ? ['--force'] : []), repo, `HEAD:${ref}`]);
+    // Delta search can demand absent old blobs even though the new tree is
+    // complete. Pack only available objects instead of fetching old bases.
+    await remote(['-c', 'pack.window=0', 'push', '--no-thin', ...(force ? ['--force'] : []), repo, `HEAD:${ref}`]);
     progress({ phase: 'verify-remote', commit });
     const result = await remote(['ls-remote', '--refs', repo, ref]);
     if (result.split(/\s/)[0] !== commit) fail('GIT');

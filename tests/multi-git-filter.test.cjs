@@ -20,14 +20,18 @@ const { tree, digest } = require('../scripts/utils/multi-deploy/files');
         git(old, 'config', 'user.name', 'Test');
         git(old, 'config', 'user.email', 'test@example.test');
         fs.writeFileSync(path.join(old, 'removed.bin'), randomBytes(3 * 1024 * 1024));
+        const html = randomBytes(16 * 1024).toString('hex');
+        fs.writeFileSync(path.join(old, 'index.html'), `Old site\n${html}`);
         git(old, 'add', '.');
         git(old, 'commit', '-qm', 'Old site\n\nDoratiger-Target: test');
         const parent = git(old, 'rev-parse', 'HEAD');
         const blob = git(old, 'rev-parse', 'HEAD:removed.bin');
+        const oldHtml = git(old, 'rev-parse', 'HEAD:index.html');
         git(root, 'init', '--bare', '-q', repo);
         git(repo, 'config', 'uploadpack.allowFilter', 'true');
         git(old, 'push', repo, 'HEAD:refs/heads/pages');
-        fs.writeFileSync(path.join(artifact, 'index.html'), 'New site');
+        const nextHtml = `New site\n${html}`;
+        fs.writeFileSync(path.join(artifact, 'index.html'), nextHtml);
         const target = { name: 'test', publish: { repo: pathToFileURL(repo).href, branch: 'pages' }, identity: {
             GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.test',
             GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.test',
@@ -37,10 +41,11 @@ const { tree, digest } = require('../scripts/utils/multi-deploy/files');
         assert.equal(result.status, 'published');
         assert.equal(git(repo, 'rev-parse', 'pages^'), parent);
         assert.equal(git(repo, 'ls-tree', '--name-only', 'pages'), 'index.html');
-        assert.equal(git(repo, 'show', 'pages:index.html'), 'New site');
+        assert.equal(git(repo, 'show', 'pages:index.html'), nextHtml);
         const attempts = path.join(work, 'git', 'test');
         const checkout = path.join(attempts, fs.readdirSync(attempts)[0]);
         assert.ok(git(checkout, 'rev-list', '--objects', '--missing=print', 'HEAD').split('\n').includes(`?${blob}`), 'removed blob must not be downloaded, including during commit and push');
+        assert.ok(git(checkout, 'rev-list', '--objects', '--missing=print', 'HEAD').split('\n').includes(`?${oldHtml}`), 'push must not fetch an old version as a delta base');
         await assert.rejects(require('../scripts/utils/multi-deploy/process').git(['show', `${parent}:removed.bin`], checkout), /MULTI_GIT/, 'unexpected access to an old blob must fail rather than fetch it');
         assert.ok(git(checkout, 'rev-list', '--objects', '--missing=print', 'HEAD').split('\n').includes(`?${blob}`));
         assert.equal((await publish(target, record, work)).status, 'unchanged');
